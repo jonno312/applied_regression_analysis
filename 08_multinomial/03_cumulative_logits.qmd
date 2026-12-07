@@ -1,0 +1,128 @@
+---
+title: "Cumulative Logits Model"
+execute:
+  echo: false
+format: html
+---
+
+```{r}
+#| echo: true
+#| warning: false
+library(VGAM)
+```
+
+## Learning Objectives
+
+If provided with the assumptions of a cumulative logits model,
+
+- Interpret the coefficients
+- Interpret the results of a hypothesis test
+
+
+## Lesson
+
+### Overview
+
+In the cumulative logits model,
+we assume that for each $m\in\{1,2,\dotsc,M-1\}$,
+$$
+\log \left(\frac{P\left(Y_i \le m \middle|X_{i1},\dotsc,X_{ip}\right)}{P\left(Y_i > m \middle|X_{i1},\dotsc,X_{ip}\right)}\right) = \beta_{0m} + \beta_{1m} X_{i1} + \cdots + \beta_{pm} X_{ip} \text{.}
+$$
+Note:
+
+- There's a set of $\beta$'s for each category except the last one.
+- The categories need to be meaningfully ordered.
+Otherwise, $Y_i \le m$ wouldn't be a meaningful event.
+
+### Interpretation
+
+
+How do we interpret the intercept?
+Suppose $X_{i1} = X_{i2} = \cdots = X_{ip} = 0$.
+Then
+$$
+\begin{align*}
+\log \left(\frac{P\left(Y_i \le m \middle|X_{i1},\dotsc,X_{ip}\right)}{P\left(Y_i > m \middle|X_{i1},\dotsc,X_{ip}\right)}\right) &= \beta_{0m} \\
+\frac{P\left(Y_i \le m \middle|X_{i1},\dotsc,X_{ip}\right)}{P\left(Y_i > m \middle|X_{i1},\dotsc,X_{ip}\right)} &= \exp\left(\beta_{0m}\right) \text{.}
+\end{align*}
+$$
+So,
+$\exp\left(\beta_{0m}\right)$ is the odds of being at or below level $m$
+when all the explanatory variables equal 0.
+
+How do we interpret the non-intercept coefficients?
+Suppose observations $i$ and $j$ differ only in that $X_{i1} = x + 1$
+and $X_{j1} = x$.
+Then
+$$
+\begin{align*}
+\log \left(\frac{P\left(Y_i \le m \middle|X_{i1},\dotsc,X_{ip}\right)}{P\left(Y_i > m \middle|X_{i1},\dotsc,X_{ip}\right)}\right) - \log \left(\frac{P\left(Y_j \le m \middle|X_{j1},\dotsc,X_{jp}\right)}{P\left(Y_j > m \middle|X_{j1},\dotsc,X_{jp}\right)}\right) &= \beta_{1m} \\
+\log \left(\frac{P\left(Y_i \le m \middle|X_{i1},\dotsc,X_{ip}\right)/P\left(Y_i > m \middle|X_{i1},\dotsc,X_{ip}\right)}{P\left(Y_j \le m \middle|X_{j1},\dotsc,X_{jp}\right)/P\left(Y_j > m \middle|X_{j1},\dotsc,X_{jp}\right)}\right)  &= \beta_{1m} \\
+\frac{P\left(Y_i \le m \middle|X_{i1},\dotsc,X_{ip}\right)/P\left(Y_i > m \middle|X_{i1},\dotsc,X_{ip}\right)}{P\left(Y_j \le m \middle|X_{j1},\dotsc,X_{jp}\right)/P\left(Y_j > m \middle|X_{j1},\dotsc,X_{jp}\right)}  &= \exp(\beta_{1m}) \text{.}
+\end{align*}
+$$
+So, $\exp(\beta_{1m})$ is the odds ratio associated with a one-unit change in 
+the first explanatory variable,
+holding all else constant.
+Note that the odds here is different from regular logistic regression.
+Here, we're comparing $Y_i \le m$ to $Y_i > m$, whereas
+in logistic regression, we're comparing $Y_i = 1$ to $Y_i = 0$.
+
+
+### Hypothesis Testing
+
+As always, the default null hypothesis for a test involving a regression
+coefficient is that the coefficient equals zero.
+Here, as in logistic, Poisson, and Cox regression,
+we are exponentiating our coefficients,
+so the null hypothesis is that the exponentiated coefficient equals 1.
+For the cumulative logits model,
+$\beta_{0m} = 0$ would imply that
+the probability of being at or below level $m$
+is equal to the probability of being above level $m$
+when all the explanatory variables equal 0.
+In contrast,
+$\beta_{1m} = 0$ would imply that
+the odds of the outcome being at or below level $m$
+among observations with the first covariate equal to $x + 1$
+is equal to the same odds
+among observations with the first covariate equal to $x$,
+holding all else constant.
+
+
+### Example
+
+
+
+**Interpretations**
+
+
+
+
+**Hypothesis Tests**
+
+
+
+For these tests, we'll use $\alpha = 0.05$.
+
+
+
+
+## Problems
+
+### Problem 1
+
+
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+
+
+:::
+
+
+
+
+
+
