@@ -1,0 +1,323 @@
+---
+title: "Fall 2026 Quiz 6"
+date: "2026-10-16"
+execute:
+  echo: false
+---
+
+Please identify each of the following statements as true or false.
+You do not need to explain your answers.
+Each is worth one point.
+
+## Problem 1
+
+In a calibration plot, we want the points to fall on the reference line.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+This means that the fitted values are approximately equal to the observed probabilities.
+
+:::
+
+
+
+
+## Problem 2
+
+In an ROC curve, we want the points to fall on the reference line.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+That would mean that the model is no better than a coin flip at discriminating between observed 0s and observed 1s.
+:::
+
+## Problem 3
+
+The coefficients in logistic regression are estimated by minimizing the sum of squared residuals.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+The coefficients in logistic regression are estimated by maximizing the likelihood.
+
+:::
+
+## Problem 4
+
+We should not use the AIC to compare two models that were fit on different data sets.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+:::
+
+## Problem 5
+
+We should not use the likelihood ratio test (LRT) to compare two models that were fit on different data sets.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+:::
+
+## Problem 6
+
+If $\beta_0$ is the intercept in a logistic regression model,
+then $\exp(\beta_0)$ is a mean difference.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+If $\beta_0$ is the intercept in a logistic regression model,
+then $\exp(\beta_0)$ is an odds.
+
+:::
+
+## Problem 7
+
+If $\beta_0$ is the intercept in a logistic regression model,
+then $\exp(\beta_0)$ is an odds ratio.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+If $\beta_0$ is the intercept in a logistic regression model,
+then $\exp(\beta_0)$ is an odds.
+
+:::
+
+## Problem 8
+
+$R^2$ is often interpreted as the proportion of variance explained by the model.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+:::
+
+## Problem 9
+
+If $R^2$ is big, the p-value for our coefficient of interest must be small.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+You could achieve a large $R^2$ by including many, many variables in the model,
+even if no single variable has a statistically significant relationship
+with the outcome.
+
+:::
+
+## Problem 10
+
+Selecting variables for a model is not just a statistical technique;
+domain knowledge can be very important.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+:::
+
+## Problem 11
+
+If you use linear regression with a binary outcome,
+the default standard errors will be incorrect.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+With a binary outcome, the assumption of homoscedasticity will be violated,
+making the default standard errors incorrect.
+
+:::
+
+## Problem 12
+
+In linear regression,
+we assume the explanatory variables are independent of each other.
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+We assume the observations (typically the rows in the data set)
+are independent of each other.
+We don't assume the explanatory variables (typically the columns)
+are independent of each other.
+
+:::
+
+## Problem 13
+
+In logistic regression,
+we assume the explanatory variables are independent of each other.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+We assume the observations (typically the rows in the data set)
+are independent of each other.
+
+:::
+
+## Problem 14
+
+The likelihood ratio test (LRT) cannot be used to compare non-nested models.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+If you want to use the LRT, you have to have nested models.
+
+:::
+
+## Problem 15
+
+The AIC cannot be used to compare non-nested models.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+The AIC can be used to compare non-nested models.
+
+:::
+
+## Problem 16
+
+Logistic regression is an appropriate analysis if the outcome variable is height
+of human beings in inches.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+Logistic regression is for a binary outcome.
+
+:::
+
+## Problem 17
+
+We should always compute sensitivity and specificity when evaluating the performance
+of a linear regression model.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+Sensitivity and specificity are appropriate for binary classification,
+like logistic regression.
+
+:::
+
+## Problem 18
+
+We should always compute sensitivity, but not specificity, when evaluating the performance
+of a linear regression model.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+Sensitivity and specificity are appropriate for binary classification,
+like logistic regression.
+
+:::
+
+## Problem 19
+
+The coefficient values that R outputs are parameters.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+:::
+
+## Problem 20
+
+The coefficient values that R outputs are estimates.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+:::
+
+## Problem 21
+
+Area under the ROC curve (AUC) can be interpreted as the probability that a randomly-selected
+observation with an outcome of 1 will have a higher fitted value
+than a randomly-selected observation with an outcome of 0.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+:::
+
+## Problem 22
+
+A low p-value on an interaction term in linear regression is evidence for moderation.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+Interaction is how we model moderation in regression.
+
+:::
+
+## Problem 23
+
+A low p-value on an interaction term in logistic regression is evidence for moderation.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+Interaction is how we model moderation in regression, even logistic regression.
+
+:::
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
