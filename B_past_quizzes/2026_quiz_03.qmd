@@ -1,0 +1,320 @@
+---
+title: "Fall 2026 Quiz 3"
+date: "2026-09-18"
+execute:
+  echo: false
+---
+
+
+You are a statistician who has been called in to consult on a
+randomized controlled trial of a new drug for type 2 diabetes.
+The study has already been conducted;
+the investigators called you in after the trial ended to help with interpreting the results.
+(Note: Don't ever do this.
+Always consult the statistician before collecting any data.)
+Participants in the study were randomly assigned to the new drug or metformin,
+an existing drug that lowers blood sugar.
+The researchers wanted to know if the new drug was no worse than metformin
+at reducing blood sugar.
+(This is called a non-inferiority trial.)
+They decided that if the mean decrease in blood sugar on the new drug
+is within 10 mg/dL of the mean decrease in blood sugar on metformin,
+the new drug is no worse than metformin.
+
+For participants assigned to the new drug, the outcome variable is
+$$
+\text{blood sugar post treatment} - 10 - \text{blood sugar pre treatment} \text{.}
+$$
+Just to be extra clear, I'll write that in words:
+blood sugar post treatment minus ten minus blood sugar pre treatment.
+For participants assigned to metformin, the outcome variable is
+$$
+\text{blood sugar post treatment} - \text{blood sugar pre treatment,}
+$$
+i.e., blood sugar post treatment minus blood sugar pre treatment.
+Blood sugar is measured in mg/dL.
+
+These are the results of regressing the outcome on `new_drug`,
+where `new_drug = 1` for patients assigned to the new drug
+and `new_drug = 0` for patients assigned to metformin.
+
+
+```{r}
+# Set seed
+set.seed(2)
+
+# Sample size
+n <- 300
+beta_0 <- -50
+beta_1 <- -4
+
+# Generate group assignment
+new_drug <- rbinom(n = n,
+                   size = 1,
+                   prob = 0.5)
+
+# Generate error
+epsilon <- rnorm(n = n,
+                 sd = 10)
+
+# Generate outcome
+outcome <- beta_0 + beta_1 * new_drug + epsilon
+
+# Regression
+mod_01 <- lm(outcome ~ new_drug)
+summary(mod_01)
+```
+
+For the questions below, assume all relevant assumptions are met.
+
+## Problem 1
+
+
+(2 points)
+Assuming both drugs are at least a little bit effective,
+should blood sugar post treatment $-$ blood sugar pre treatment
+be positive or negative, on average?
+Justify your answer.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Blood sugar post treatment $-$ blood sugar pre treatment should be negative, on average.
+The treatment should lower blood sugar,
+so blood sugar post treatment should be less than blood sugar
+pre treatment,
+so the later measurement minus the first should be less than zero.
+
+:::
+
+
+
+## Problem 2
+
+(2 points)
+By subtracting 10 mg/dL from blood sugar post treatment
+in the new drug group,
+are we making the new drug appear more or less effective?
+Justify your answer.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+We're making the new drug appear more effective.
+By subtracting 10,
+we're making the blood sugar post treatment look even lower than it actually is,
+and the purpose of the drug is to lower blood sugar.
+
+
+:::
+
+## Problem 3
+
+(5 points)
+Interpret $\hat{\beta}_0$ in real-world terms.
+Your answer should include a numerical value
+to demonstrate you can find $\hat{\beta}_0$ in the output.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Example correct answers:
+
+- The estimated mean decrease in blood sugar among patients assigned to metformin
+is 49.8 mg/dL.
+- The estimated mean change in blood sugar among patients assigned to metformin
+is $-49.8$ mg/dL.
+
+
+Suggested rubric:
+
+- 1 point for having "estimated", "mean", "average", "expected", etc.
+Just something demonstrating that you understand this is an average and/or an estimate.
+- 1 point for demonstrating that you understand this is a decrease
+or negative change.
+- 1 point for stating that the outcome is blood sugar.
+- 1 point for stating that this applies specifically to patients assigned to metformin.
+It's fine if you said "control" or "control group" rather than metformin,
+but you don't get this point if you said "placebo".
+- 1 point for including a correct numerical value (49.8 or $-49.8$).
+
+No points off if you don't have the units.
+
+
+:::
+
+## Problem 4
+
+(6 points)
+Choose one of the following values and interpret it in real-world terms.
+Please make it clear which value you're interpreting.
+Please just pick one;
+if you interpret multiple, we will use the lowest-scoring interpretation.
+
+- `-52.1107`. This is equal to `-49.8343 - 2.2764`.
+- `-42.1107`. This is equal to `-49.8343 - 2.2764 + 10`.
+- `-62.1107`. This is equal to `-49.8343 - 2.2764 - 10`.
+- `42.1107`. This is equal to `49.8343 + 2.2764 - 10`.
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Example correct answers:
+
+- The estimated mean decrease in blood sugar among patients assigned to the new drug
+is `42.1107` mg/dL.
+- The estimated mean change in blood sugar among patients assigned to the new drug
+is `-42.1107` mg/dL.
+
+
+Suggested rubric:
+
+- 1 point for having "estimated", "mean", "average", "expected", etc.
+Just something demonstrating that you understand this is an average and/or an estimate.
+- 1 point for demonstrating that you understand this is a decrease
+or negative change in blood sugar.
+- 1 point for stating that the outcome is blood sugar.
+- 1 point for stating that this applies specifically to patients assigned to the new drug.
+It's fine if you said "treatment group".
+- 1 point for incorporating the 10.
+- 1 point for incorporating the 10 in the correct direction.
+
+No points off if you don't have the units.
+
+If the investigators had not subtracted 10 from the blood sugar post treatment
+in the new drug group,
+then `-52.1107 = -49.8343 - 2.2764` would be the estimated mean change in blood sugar
+among patients assigned to the new drug.
+Since they subtracted 10 from the blood sugar post treatment in the new drug group,
+-52.1107 is too big of a change (in magnitude).
+We have to correct it by going back 10 units.
+(This is why I asked Questions 1 and 2:
+to get you to think about what subtracting 10 meant,
+and how to correct for it later.)
+So, the estimated mean change in blood sugar among patients assigned to the new drug
+is `-42.1107 = -49.8343 - 2.2764 + 10` mg/dL.
+
+
+
+:::
+
+## Problem 5
+
+(7 points)
+Write the null and alternative hypotheses for the row of the `Coefficients`
+table that starts with `new_drug`.
+(In other words, the hypotheses corresponding to the p-value of 0.0492 in the second row.)
+Please write these hypotheses in English words, in the context of the problem.
+Writing $H_0 : \beta_1 = 0$ and $H_1 : \beta_1 \ne 0$
+will get you zero points.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+The null hypothesis is that the mean decrease in blood sugar among people taking
+the new drug is ten less than the mean decrease in blood sugar among people
+taking metformin.
+The alternative hypothesis is that the mean decrease in blood sugar among people taking
+the new drug is not ten less than the mean decrease in blood sugar among people
+taking metformin.
+
+Suggested rubric:
+
+- 1 point for saying mean, expected value, or something similar.
+- 1 point for not saying anything about estimates.
+Null and alternative hypotheses are always about population parameters,
+not sample statistics.
+- 1 point for incorporating the 10, even if the directionality is wrong.
+- 1 point for the correct directionality, i.e.,
+that the magnitude of the mean decrease in the new drug group is less
+than the magnitude of the mean decrease in the metformin group.
+- 1 point for the stating that the outcome is blood sugar.
+- 1 point for correctly identifying that this is a two-sided test.
+- 1 point for alternative being the complement of the null.
+
+
+As stated in
+"[Challenges in the Design and Interpretation of Noninferiority Trials](https://www.doi.org/10.1056/NEJMra1510063)"
+shared by a student,
+"In a noninferiority trial, the null hypothesis states that the primary end point for the new treatment is worse than that of the active control by a prespecified margin" (p. 1358).
+That is consistent with the null hypothesis above.
+The "primary end point" is blood sugar,
+the "new treatment" is the new drug,
+"worse" is a smaller decrease,
+and the "prespecified margin" in the quiz example is 10 mg/dL.
+
+The rest of the sentence from p. 1358 of the NEJM article is,
+"rejection of the null hypothesis at a prespecified level of
+statistical significance permits a conclusion of noninferiority."
+That is not consistent with the alternative hypothesis above.
+The alternative hypothesis for this quiz example is two-sided,
+because R only does two-sided tests in the standard regression output.
+If the `Estimate` for `new_drug` were `2.2764`
+instead of `-2.2764`,
+we would've gotten the same p-value,
+but the estimated mean change in blood sugar among patients assigned
+to the new drug would've been `-49.8343 + 2.2764 + 10 = -37.5579`.
+This is over 12 mg/dL worse than in the metformin group,
+meaning the new drug was worse (inferior) to metformin.
+
+This is why, as the student who shared the article said,
+"NI trials usually deal with one-sided tests."
+For the example on this quiz,
+rejecting the null can mean two different things,
+depending on the sign of the `new_drug` coefficient.
+If we set up a one-sided test,
+we wouldn't have this problem.
+
+By the way,
+It's worth saying explicitly that I didn't write this quiz example
+so you could see a good way to conduct non-inferiority tests.
+I wrote this quiz example so you could see how we have to think through
+what we're actually doing and if it's helping us achieve our scientific objectives.
+Applying a model or statistical test without thinking it through can lead to problems.
+
+
+:::
+
+## Problem 6
+
+(2 points)
+The researchers concluded that because the p-value associated with `new_drug`
+is less than 0.05,
+the new drug is worse than metformin.
+Are they correct?
+Justify your answer.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Although the p-value is less than 0.05,
+the sign of the slope is negative,
+indicating that the difference between the two groups is less than 10.
+So they are not correct.
+The new drug is no worse than metformin, according to their criteria.
+
+Suggested rubric:
+
+- 1 point for saying no
+- 1 point for correct justification
+
+
+:::
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
