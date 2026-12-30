@@ -1,0 +1,316 @@
+---
+title: "Fall 2026 Quiz 2"
+date: "2026-09-18"
+execute:
+  echo: false
+---
+
+
+## Problem 1
+
+Manipulating logarithms is an important part of understanding
+logistic, Poisson, and Cox proportional hazards regression.
+Please solve the following problems.
+It will help to know that if $a \ne 0$ then
+$$
+a^{-1} = \frac{1}{a} \text{.}
+$$
+
+
+### Part (a)
+
+(2 points)
+What is $\displaystyle \log_{10} \left(\frac{1}{10}\right)$?
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$$
+\begin{align*}
+\log_{10} \left(\frac{1}{10}\right) &= \log_{10} \left(10^{-1}\right) \\
+&= -1 \\
+\end{align*}
+$$
+
+
+:::
+
+
+
+### Part (b)
+
+(5 points)
+What is $\displaystyle \log_{10} 40 - \log_{10}4$?
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$$
+\begin{align*}
+\log_{10} 40 - \log_{10}4 &= \log_{10} 40 + \log_{10}4^{-1} \\
+&= \log_{10} (40 \times 4^{-1} ) \\
+&= \log_{10} \left(\frac{40}{4}\right) \\
+&= \log_{10} 10 \\
+&= 1
+\end{align*}
+$$
+
+
+:::
+
+
+
+
+## Problem 2
+
+Suppose $\lambda_F$ is the number of females per year diagnosed with osteoporosis
+at the clinic where you work,
+and $\lambda_{M}$ is the number of males per year diagnosed with osteoporosis
+at the clinic where you work.
+You find that
+$$
+\begin{align*}
+\log \lambda_F &= \beta_0 + \beta_1 \\
+\log \lambda_M &= \beta_0 \text{.}
+\end{align*}
+$$
+
+::: {.callout-note}
+
+In retrospect, I should've written this:
+"Suppose $\lambda_F$ is the *expected* number of females per year diagnosed with osteoporosis
+at the clinic where you work,
+and $\lambda_{M}$ is the *expected* number of males per year diagnosed with osteoporosis
+at the clinic where you work."
+
+:::
+
+### Part (a)
+
+(1 point)
+Write an expression in terms of $\lambda_F$ for the number of females diagnosed with osteoporosis
+at the clinic where you work over five years.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$5\lambda_F$
+
+
+:::
+
+
+
+### Part (b)
+
+(1 point)
+Rewrite $\beta_0 + \beta_1 + \log t$ in terms of $\lambda_F$ and $t$.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$$
+\begin{align*}
+\beta_0 + \beta_1 + \log t &= \log \lambda_F + \log t \\
+&= \log (\lambda_F t)
+\end{align*}
+$$
+
+No points off for writing $\log \lambda_F + \log t$ and stopping there.
+
+
+:::
+
+### Part (c)
+
+(2 points)
+Write an expression in terms of $\beta_0$ and $\beta_1$
+for the log of the number of females diagnosed with osteoporosis
+at the clinic where you work over five years.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$$
+\begin{align*}
+\log (5\lambda_F) &= \beta_0 + \beta_1 + \log 5
+\end{align*}
+$$
+
+:::
+
+## Problem 3
+
+```{r}
+# Load packages
+library(scales)
+
+# Set seed
+set.seed(2)
+
+# Landmarks for standard normal distribution
+q_1 <- qnorm(p = 0.25)
+q_2 <- qnorm(p = 0.5)
+q_3 <- qnorm(p = 0.75)
+iqr <- q_3 - q_1
+
+# Sample size
+n <- 1e3
+
+# Generate standard normal data
+x <- rnorm(n)
+
+# Remove anything between q_1 - 1.5 * iqr and above q_3 + 1.5 * iqr
+x_new <- x[(x <= q_1 - 1.5 * iqr) | (x >= q_3 + 1.5 * iqr)]
+
+# Fill in between q_1 and q_3
+x_new <- c(x_new,
+           seq(from = q_1,
+               to = q_3,
+               length.out = round(0.5 * n)))
+
+# New sample sizes
+n_below <- sum(x_new < 0)
+n_above <- sum(x_new >= 0)
+
+# Fill in whiskers
+x_new <- c(x_new,
+           seq(from = q_1 - 1.5 * iqr,
+               to = q_1,
+               length.out = round(0.5 * n) - n_below),
+           seq(from = q_3,
+               to = q_3 + 1.5 * iqr,
+               length.out = round(0.5 * n) - n_above))
+
+# Compare boxplots
+boxplot(x,
+        x_new)
+
+# Make plot
+
+# Boxplot
+boxplot(x = x_new,
+        ylab = "Residuals")
+
+# Q-Q plot
+qqnorm(x_new)
+qqline(x_new)
+
+# Scatterplot
+plot(x = sample(x = 1:n,
+                size = n),
+     y = x_new,
+     xlab = "Explanatory variable",
+     ylab = "Residuals",
+     pch = 19,
+     col = alpha(colour = "black",
+                 alpha = 0.2))
+abline(h = 0)
+
+# Histogram
+hist(x = x_new,
+     main = "",
+     xlab = "Residuals")
+```
+
+
+
+
+
+Assume that each of the plots above
+was made from the residuals from a different simple linear regression analysis.
+For each of the plots,
+circle the statements that are true.
+More than one statement may be true.
+
+
+### Part (a)
+
+(4 points)
+Circle the statements that are true based on the boxplot.
+
+
+(i) The distribution of the residuals is symmetric.
+(ii) This plot is evidence for the linearity assumption.
+(iii) This plot is evidence against the iid assumption.
+(iv) We can conclude from this plot alone that the residuals are normally distributed.
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Only i is true.
+
+
+:::
+
+### Part (b)
+
+(4 points)
+Circle the statements that are true based on the q-q plot.
+
+
+(i) We can conclude from this plot alone that the residuals are normally distributed.
+(ii) This plot is evidence for the iid assumption.
+(iii) This plot is evidence that the residuals are not normally distributed.
+(iv) We can conclude from this plot alone that the residuals have constant variance.
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Only iii is true.
+
+
+:::
+
+### Part (c)
+
+(4 points)
+Circle the statements that are true based on the scatterplot.
+
+
+(i) This plot is evidence for the linearity assumption.
+(ii) This plot is evidence for the homoscedasticity assumption.
+(iii) This plot is evidence that the residuals have constant variance.
+(iv) This plot does not tell us whether the residuals are normally distributed or not.
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+All statements are true.
+
+:::
+
+### Part (d)
+
+(4 points)
+Circle the statements that are true based on the histogram.
+
+
+(i) We can conclude from this plot alone that the standard errors are correct.
+(ii) This plot is evidence for the linearity assumption.
+(iii) This plot will help us decide if we can trust the regression coefficient p-values.
+(iv) The distribution of the residuals is symmetric.
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+iii and iv are true.
+
+:::
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
