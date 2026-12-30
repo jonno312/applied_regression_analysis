@@ -1,0 +1,306 @@
+---
+title: "Fall 2026 Quiz 5"
+date: "2026-10-09"
+execute:
+  echo: false
+---
+
+
+## Problem 1
+
+This question is based on the study
+"[Association between Traffic Air Pollution and Reduced Forced Vital Capacity: A Study Using Personal Monitors for Outdoor Workers](https://doi.org/10.1371/journal.pone.0163225)"
+(Santos et al., 2016). These are the variable definitions:
+
+- `FVCmeas` is "Forced vital capacity in liters".
+- `ETS` is "Environmental tobacco smoke: 0=No; 1=Yes".
+- `Occupation` is "Occupation of the participant: Forest rangers, Taxi controllers or Taxi drivers".
+- `Time in job` is "Time that the participant works at that occupation" (in years).
+- `Work shift` is "Number of hours worked per day" (in hours).
+
+Here are three models fit on the data:
+```
+mod_01 <- lm(formula = FVCmeas ~ ETS + Occupation + `Time in job` + `Work shift`,
+             data = d)
+mod_02 <- lm(formula = FVCmeas ~ ETS + Occupation + `Time in job`,
+             data = d)
+mod_03 <- lm(formula = FVCmeas ~ ETS + Occupation + `Work shift`,
+             data = d)
+```
+No observation is missing any values for any of the variables above.
+Assume any necessary assumptions of linear regression are met.
+
+Please label each of the following statements as true or false.
+You do not need to explain your answers.
+If you write T for true and F for false
+and we can't distinguish between your T's and your F's,
+we can't give you credit,
+so please write clearly.
+Each is worth 1 point.
+
+### Part (a)
+
+
+We could use a likelihood ratio test to compare `mod_01` and `mod_02`.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+These models are nested because `mod_01`
+uses all of the explanatory variables that `mod_02` does.
+
+:::
+
+### Part (b)
+
+We could use a likelihood ratio test to compare `mod_01` and `mod_03`.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+These models are nested because `mod_01`
+uses all of the explanatory variables that `mod_03` does.
+
+:::
+
+### Part (c)
+
+We could use a likelihood ratio test to compare `mod_02` and `mod_03`.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+These models are not nested.
+Neither of them contains all the same explanatory variables as the other.
+
+:::
+
+### Part (d)
+
+We could use the AIC to compare `mod_01` and `mod_02`.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+
+Models don't need to be nested to use the AIC for comparison.
+
+:::
+
+### Part (e)
+
+We could use the AIC to compare `mod_01` and `mod_03`.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+Models don't need to be nested to use the AIC for comparison.
+
+:::
+
+### Part (f)
+
+We could use the AIC to compare `mod_02` and `mod_03`.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+Models don't need to be nested to use the AIC for comparison.
+
+:::
+
+
+## Problem 2 
+
+
+
+Recall the study
+"[Prediction of High Nodal Burden in Patients With Sentinel Node–Positive Luminal ERBB2-Negative Breast Cancer](https://jamanetwork.com/journals/jamasurgery/fullarticle/2824187)"
+(Skarping et al., 2024)
+from Activity 3.
+As a reminder,
+this study focused on patients with a specific type of breast cancer.
+The goal was to predict "high nodal burden,"
+or at least four axillary lymph nodes with metastasis from the original cancer.
+
+The authors used two dummy variables to code
+the single ordinal variable "Nottingham histological grade."
+Nottingham histological grade has three levels: 1, 2, and 3.
+The dummy coding is in the table below.
+
+| Grade Level for $i$th Participant | $X_{i1}$ | $X_{i2}$ |
+|:-:|:-:|:-:|
+| 1 | 0 | 0 |
+| 2 | 1 | 0 |
+| 3 | 1 | 1 |
+
+Suppose we fit a logistic regression with the following  model,
+where $X_{i1}$ and $X_{i2}$ are defined in the table above:
+$$
+\log \frac{P(Y_i = 1|X_{i1},X_{i2})}{P(Y_i = 0|X_{i1},X_{i2})} = \beta_0 + \beta_1 X_{i1} + \beta_2 X_{i2} \text{.}
+$$
+$Y_i = 1$ if the $i$th participant has high nodal burden and $Y_i = 0$ otherwise.
+
+
+
+### Part (a)
+
+(3 points)
+Interpret $\exp(\beta_0)$ in real world terms.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$\exp(\beta_0)$ is the odds of high nodal burden for someone with
+grade level 1.
+
+Suggested rubric:
+
+- 1 point for odds.
+"Probability", "risk", and "chance" are only acceptable
+if you justify it by saying the probability is small.
+- 1 point for outcome (high nodal burden)
+- 1 point for grade level 1
+
+:::
+
+### Part (b)
+
+
+(2 points)
+Interpret $\exp(\beta_1)$ in real world terms.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$\exp(\beta_1)$ is the ratio of the odds of high nodal burden
+for someone with grade level 2 to someone with grade level 1.
+
+
+Suggested rubric:
+
+- 1 point for odds ratio OR for mentioning a multiplicative change in odds
+- 1 point for correct comparison (2 to 1).
+You also get this point if you say this odds ratio compares level 2 to
+whichever level you answered for part (a),
+even if part (a) was wrong.
+That way, you don't lose points twice for getting part (a) wrong.
+
+
+In order for $X_{i1}$ to increase by one unit while $X_{i2}$ remains constant,
+we must be comparing grade level 2 to grade level 1.
+
+:::
+
+### Part (c)
+
+
+(2 points)
+Interpret $\exp(\beta_2)$ in real world terms.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$\exp(\beta_2)$ is the ratio of the odds of high nodal burden
+for someone with grade level 3 to someone with grade level 2.
+
+Suggested rubric:
+
+- 1 point for odds ratio OR for mentioning a multiplicative change in odds
+- 1 point for correct comparison (3 to 2)
+
+
+In order for $X_{i2}$ to increase by one unit while $X_{i1}$ remains constant,
+we must be comparing grade level 3 to grade level 2.
+
+:::
+
+### Part (d)
+
+(4 points)
+Write an expression for
+the odds of high nodal burden among people with grade level 3.
+Your answer should be in terms of $\beta_0$, $\beta_1$, and/or $\beta_2$.
+The symbols $Y_i$, $X_{i1}$, and $X_{i2}$
+should not appear in your answer (though you can use them as part of your work in finding the answer).
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$$
+\begin{align*}
+\frac{P(Y_i = 1|X_{i1} = 1,X_{i2} = 1)}{P(Y_i = 0|X_{i1} = 1,X_{i2} =  1)} &= \exp\left(\beta_0 + \beta_1 (1) + \beta_2 (1)\right) \\
+&= \exp\left(\beta_0 + \beta_1  + \beta_2 \right) \\
+\end{align*}
+$$
+
+Suggested rubric:
+
+- 1 point for using correctly exponentiating
+- 1 point for each correct $\beta_j$
+
+:::
+
+### Part (e)
+
+
+(4 points)
+Write an expression for
+the ratio of the odds of high nodal burden
+for someone with grade level 3 to someone with grade level 1.
+Your answer should be in terms of $\beta_0$, $\beta_1$, and/or $\beta_2$.
+The symbols $Y_i$, $X_{i1}$, and $X_{i2}$
+should not appear in your answer (though you can use them as part of your work in finding the answer).
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$$
+\begin{align*}
+\frac{\frac{P(Y_i = 1|X_{i1} = 1,X_{i2} = 1)}{P(Y_i = 0|X_{i1} = 1,X_{i2} =  1)}}{\frac{P(Y_i = 1|X_{i1} = 0,X_{i2} = 0)}{P(Y_i = 0|X_{i1} = 0,X_{i2} =  0)}} &= \frac{\exp\left(\beta_0 + \beta_1  + \beta_2 \right)}{\exp\left(\beta_0  \right)} \\
+&= \exp(\beta_1 + \beta_2) \text{.}
+\end{align*}
+$$
+
+Suggested rubric:
+
+- 1 point for using correctly exponentiating
+- 1 point for each correct $\beta_j$, i.e.,
+1 point for having $\beta_1$,
+1 point for having $\beta_2$,
+and 1 point for not having $\beta_0$.
+You also get these points if your answer to this question
+is your answer to part (d)
+divided by your answer to part (a),
+even if either or both of those answers are wrong.
+This way,
+you don't lose points twice.
+
+:::
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
