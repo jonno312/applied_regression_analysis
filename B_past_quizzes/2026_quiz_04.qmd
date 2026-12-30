@@ -1,0 +1,283 @@
+---
+title: "Fall 2026 Quiz 4"
+date: "2026-10-02"
+execute:
+  echo: false
+---
+
+
+You have received a bunch of data from a collaborator studying sunscreen.
+The collaborator took $n$ Petri dishes,
+each with yeast growing in it, and exposed them to UV radiation.
+Some of the dishes were treated with avobenzone,
+some were treated with zinc,
+and some were left untreated.
+Avobenzone is a "chemical" sunscreen,
+meaning it is absorbed by the skin.
+Zinc is a "physical" sunscreen,
+meaning it sits on top of the skin.
+
+Define the following:
+
+- `surv` is the number of yeast cells surviving radiation,
+i.e., still living after UV radiation.
+- `befo` is the number of yeast cells alive before UV radiation.
+- `avob = 1` for dishes treated with avobenzone and
+`avob = 0` for dishes treated with zinc or left untreated.
+- `zinc = 1` for dishes treated with zinc and
+`zinc = 0` for dishes treated with avobenzone or left untreated.
+
+
+## Problem 1
+
+Suppose you fit the following model:
+$$
+\begin{align*}
+&E\left(\texttt{surv}\middle|\texttt{befo},\texttt{avob},\texttt{zinc}\right) \\
+&= \beta_0 + \beta_1 \texttt{befo} + \beta_2 \texttt{avob} + \beta_3 \texttt{zinc} + \beta_4 \texttt{befo} \times  \texttt{avob} + \beta_5 \texttt{befo} \times \texttt{zinc} \text{.}
+\end{align*}
+$$
+
+### Part (a)
+
+(2 points)
+For any dish, what is $\texttt{avob} \times \texttt{zinc}$?
+Justify your answer.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+If $\texttt{avob} = 1$ then the dish was treated with avobenzone
+and not zinc, so $\texttt{zinc} = 0$ and $\texttt{avob}  \times \texttt{zinc} = 0$.
+If $\texttt{zinc} = 1$ then the dish was treated with zinc
+and not avobenzone, so $\texttt{avob} = 0$ and $\texttt{avob}  \times \texttt{zinc} = 0$.
+If $\texttt{avob} =0$ and $\texttt{zinc} = 0$ then $\texttt{avob}  \times \texttt{zinc} = 0$.
+In all cases, $\texttt{avob} \times  \texttt{zinc} = 0$.
+
+Suggested rubric:
+
+- 1 point for correct answer
+- 1 point for adequate justification
+
+:::
+
+### Part (b)
+
+(5 points)
+Interpret $\beta_1$ in real-world terms.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Example correct answers:
+
+- The expected increase in number of untreated yeast cells surviving radiation
+associated with a one-cell increase in untreated yeast cells alive before radiation.
+- The expected difference in the number of yeast cells surviving radiation
+between two populations of untreated yeast,
+one that started with $x + 1$ yeast cells and one that started with $x$ yeast cells.
+
+
+Suggested rubric:
+
+- 1 point for "expected", "mean", or "average".
+You don't get this point if you just say "estimated" because
+this isn't an estimate, it's a parameter.
+- 1 point for "increase", "change", or "difference"
+- 1 point for stating the outcome correctly
+- 1 point for stating that this is associated with a one-cell increase
+in starting yeast
+- 1 point for stating that this is untreated yeast.
+You don't get this point if you just say "all else equal" or something like that.
+
+:::
+
+### Part (c)
+
+(5 points)
+Interpret $\beta_2 + \beta_4 \texttt{befo}$ in real-world terms.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+The expected difference in surviving yeast cells between dishes
+that were treated with avobenzone and dishes that were untreated,
+where both groups started with `befo` cells.
+
+Suggested rubric:
+
+- 1 point for "expected", "mean", or "average".
+You don't get this point if you just say "estimated" because
+this isn't an estimate, it's a parameter.
+- 1 point for "increase", "change", or "difference"
+- 1 point for stating the outcome correctly
+- 1 point for stating that this is comparing avobenzone to untreated
+- 1 point for stating that the starting number of yeast is `befo`
+
+:::
+
+### Part (d)
+
+(5 points)
+Interpret $\beta_3$ in real-world terms.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+The expected difference in surviving yeast cells between dishes
+that were treated with zinc and dishes that were untreated,
+where both groups started with 0 cells.
+
+
+Suggested rubric:
+
+- 1 point for "expected", "mean", or "average".
+You don't get this point if you just say "estimated" because
+this isn't an estimate, it's a parameter.
+- 1 point for "increase", "change", or "difference"
+- 1 point for stating the outcome correctly
+- 1 point for stating that this is comparing avobenzone to untreated
+- 1 point for stating that the starting number of yeast is 0
+
+:::
+
+### Part (e)
+
+(2 points)
+If you had to bet,
+would you bet the p-value on `zinc` would be large or small?
+Justify your answer.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+If you start with zero cells, you should end with zero cells,
+regardless of treatment.
+So, $\beta_3$ should be zero.
+I would bet the p-value on `zinc` would be large
+so we would fail to reject the null.
+
+:::
+
+## Problem 2
+
+Suppose you fit the following model:
+$$
+\begin{align*}
+&E\left(\texttt{surv}\middle|\texttt{befo},\texttt{avob},\texttt{zinc}\right) \\
+&= \beta_0 + \beta_1 (\texttt{befo} - 10^6) + \beta_2 \texttt{avob} + \beta_3 \texttt{zinc} \\
+&\qquad + \beta_4 (\texttt{befo} - 10^6) \times  \texttt{avob} + \beta_5 (\texttt{befo} - 10^6) \times \texttt{zinc} \text{.}
+\end{align*}
+$$
+
+### Part (a)
+
+(4 points)
+Interpret $\beta_0$ in real-world terms.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+The expected number of surviving yeast in an untreated dish
+that started with $10^6$ yeast.
+
+Suggested rubric:
+
+- 1 point for "expected", "mean", or "average".
+You don't get this point if you just say "estimated" because
+this isn't an estimate, it's a parameter.
+- 1 point for stating the outcome correctly
+- 1 point for stating that the yeast are untreated
+- 1 point for stating that the starting number of yeast is $10^6$
+
+:::
+
+### Part (b)
+
+(5 points)
+Interpret $\beta_1$ in real-world terms.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Example correct answers:
+
+- The expected increase in number of untreated yeast cells surviving radiation
+associated with a one-cell increase in untreated yeast cells alive before radiation.
+- The expected difference in the number of yeast cells surviving radiation
+between two populations of untreated yeast,
+one that started with $x + 1$ yeast cells and one that started with $x$ yeast cells.
+
+
+Suggested rubric:
+
+- 1 point for "expected", "mean", or "average".
+You don't get this point if you just say "estimated" because
+this isn't an estimate, it's a parameter.
+- 1 point for "increase", "change", or "difference"
+- 1 point for stating the outcome correctly
+- 1 point for stating that this is associated with a one-cell increase
+in starting yeast
+- 1 point for stating that this is untreated yeast.
+You don't get this point if you just say "all else equal" or something like that.
+
+:::
+
+### Part (c)
+
+(1 point)
+If $\texttt{befo} - 10^6 = x$, what is `befo`?
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$$
+\begin{align*}
+\texttt{befo} - 10^6 &= x \\
+\texttt{befo} &= x + 10^6 \\
+\end{align*}
+$$
+
+:::
+
+### Part (d)
+
+(5 points)
+Interpret $\beta_2 + \beta_4 x$ in real-world terms.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+The expected difference in surviving yeast cells between dishes
+that were treated with avobenzone and dishes that were untreated,
+where both groups started with $x + 10^6$ cells.
+
+Suggested rubric:
+
+- 1 point for "expected", "mean", or "average".
+You don't get this point if you just say "estimated" because
+this isn't an estimate, it's a parameter.
+- 1 point for "increase", "change", or "difference"
+- 1 point for stating the outcome correctly
+- 1 point for stating that this is comparing avobenzone to untreated
+- 1 point for stating that the starting number of yeast is $x+10^6$
+
+:::
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
