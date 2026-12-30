@@ -9,7 +9,8 @@ This appendix contains past quizzes from when I've taught the course.
 I administer one quiz per week,
 for a total of fourteen quizzes per semester.
 The quizzes are paired, such that I use the highest score from quizzes 1 and 2,
-quizzes 3 and 4, quizzes 5 and 6, and so forth.
+the highest score from quizzes 3 and 4, 
+the highest score from quizzes 5 and 6, and so forth.
 This allows students to miss a quiz without me having to schedule a make-up.
 It also allows students a second opportunity to demonstrate mastery of the
 material if they made mistakes the first time.
