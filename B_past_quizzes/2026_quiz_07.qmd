@@ -1,0 +1,256 @@
+---
+title: "Fall 2026 Quiz 7"
+date: "2026-10-23"
+execute:
+  echo: false
+---
+
+This example is based on a recent article from the
+*American Journal of Epidemiology*, titled
+"[Early-life and adulthood eviction and risk of depressive symptoms in Black reproductive-aged women: Social Epidemiology to Combat Unjust Residential Evictions (SECURE) study](https://doi.org/10.1093/aje/kwag203)".
+I have simplified the design and omitted some details
+to try to make the example more clear.
+
+The participants in the study were Black women
+between the ages of 18 and 45.
+The authors used Poisson regression with a single explanatory variable.
+The outcome was binary,
+with a participant scoring a 1 if she had depression
+and a 0 if she did not have depression.
+The lone explanatory variable was called "Court-ordered eviction, ever."
+This was a 1 for any participant who had ever received a court-ordered eviction
+and a 0 for any participant who had never received a court-ordered eviction.
+
+You may know of other versions of Poisson regression used
+with binary data,
+but for the rest of this quiz, assume that the model considered is the **standard** Poisson regression approach discussed in class.
+
+## Problem 1
+
+(6 points)
+For each assumption of Poisson regression,
+state whether it is automatically violated when the outcome is binary,
+and justify your answers.
+Full points will be awarded if you demonstrate that you understand
+what the assumptions are
+and provide reasonable justifications for your answers.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Suggested rubric for each of the three assumptions:
+
+- 1 point for demonstrating understanding of what the assumption actually is
+- 1 point for a reasonable justification
+
+
+Example correct answers:
+
+- Distribution assumption
+  - The assumption that the outcome is Poisson, conditional on the covariates,
+  is violated because the Poisson distribution has support $\{0,1,2,3,\dotsc\}$,
+  but this outcome only has support $\{0,1\}$.
+  - The assumption that $Y_i|X_{i1},\dotsc,X_{ip}\sim\text{Poisson}(\mu_i)$
+  is not necessarily violated because with a very low mean,
+  it would be unlikely to see many counts above 1 anyway.
+  - The assumption that $Y_i|X_{i1},\dotsc,X_{ip}\sim\text{Poisson}(\mu_i)$
+  is violated because the Poisson distribution has variance $\mu_i$
+  and the Bernoulli distribution has variance $\mu_i (1 - \mu_i)$.
+- Link function assumption
+  - The assumption that $\log \mu_i = \beta_0 + \beta_1 X_{i1} + \cdots + \beta_p X_{ip}$
+  is not necessarily violated with a binary outcome.
+  The log of the mean, which with a binary outcome is a probability,
+  could be a linear function of the covariates.
+- Independence assumption
+  - The assumption that the observations are independent is not violated
+  just because the outcome is binary.
+  Independence of the observations is unrelated to the distribution
+  of the outcome.
+
+
+:::
+
+
+
+## Problem 2
+
+(2 points)
+What should the offset be for this model?
+Justify your answer.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Either there's no offset or the offset is $\log 1 = 0$.
+This is because each participant is a single person;
+the authors were effectively modeling the expected count of depression person.
+
+:::
+
+## Problem 3
+
+(2 points)
+Would you expect overdispersion, underdispersion, or neither?
+Justify your answer.
+*Hint:* If $Y\sim\text{Bernoulli}(p)$ then $E(Y) = p$ and $Var(Y) = p(1-p)$.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+With quasi-Poisson regression, $Var(Y) = \phi E(Y)$,
+and $\phi < 1$ indicates underdispersion.
+With a binary outcome, $Var(Y) = E(Y) (1 - E(Y))$.
+So, effectively, $\phi = 1 - E(Y) < 1$,
+and there's underdispersion.
+
+:::
+
+
+
+## Problem 4
+
+(4 points)
+For this simple Poisson regression model,
+the exponentiated coefficient for "Court-ordered eviction, ever" was 1.21.
+In symbols, $\exp\left(\hat{\beta}_1\right) = 1.21$.
+Interpret this value in the context of the study.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Example correct answers:
+
+- The risk of depression was 21% higher among women who had ever
+experienced a court-ordered eviction than among women who had never
+experienced a court-ordered eviction.
+- The rate of depression among women who had ever experienced
+a court-ordered eviction
+was 1.21 times the rate of depression among women who had never experienced
+a court-ordered eviction.
+
+
+Suggested rubric:
+
+- 1 point for "risk", "chance", "probability", "frequency" or "rate".
+"Mean" or "expected value" on its own is not good enough
+because in the context of this study,
+the expected value of the outcome is a probability.
+"Odds" is also incorrect.
+- 1 point for stating outcome is depression
+- 1 point for 21% higher or 1.21 times.
+You don't get this point for non-specific language
+like "associated with an increase of 1.21".
+You need to demonstrate understanding that it's multiplicative.
+- 1 point for correct comparison
+
+:::
+
+## Problem 5
+
+(1 point)
+If the authors had used quasi-Poisson regression instead of Poisson regression,
+what value would they have gotten for $\exp\left(\hat{\beta}_1\right)$?
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+1.21
+
+:::
+
+
+## Problem 6
+
+
+(3 points)
+If the authors had used logistic regression instead of Poisson regression,
+they would've observed $\exp\left(\hat{\beta}_1\right) = 1.54$.
+Interpret this value in the context of the study.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+The odds of depression among women who had ever been evicted were 1.54
+times the odds of depression among women who had never been evicted.
+
+Suggested rubric:
+
+- 1 point for odds
+- 1 point for 0.54 times or something similar
+- 1 point for correct comparison
+
+:::
+
+## Problem 7
+
+(2 points)
+Explain the discrepancy between the result for Poisson regression
+and the result for logistic regression.
+In other words, why are the coefficient estimates different?
+Use this fact in your answer:
+Overall,
+54.3% of the participants in the study had depression.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Poisson regression is essentially estimating a risk ratio,
+whereas logistic regression is estimating an odds ratio.
+With such a high risk of depression,
+the risk is not similar to the odds.
+Risk and odds are only similar when risk is low.
+
+Suggested rubric:
+
+- 1 point for correct explanation that doesn't use the high rate of depression
+in the answer
+- 2 points for correct explanation that correctly uses the high rate of depression
+in the answer
+
+:::
+
+## Problem 8
+
+(3 points)
+If the authors had used linear regression instead of Poisson regression,
+they would've observed $\hat{\beta}_1 = 0.11$.
+Interpret this value in the context of the study.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+The estimated risk of depression among women who had ever been evicted was 11 percentage points
+higher than
+the risk of depression among women who had never been evicted.
+
+Suggested rubric:
+
+- 1 point for risk/chance/probability
+- 1 point for demonstrating knowledge that it's a difference,
+not a multiplication
+- 1 point for correct comparison groups
+
+:::
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
