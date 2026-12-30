@@ -1,0 +1,329 @@
+---
+title: "Fall 2026 Quiz 1"
+date: "2026-09-11"
+execute:
+  echo: false
+---
+
+
+## Problem 1
+
+A pediatrician recruits a large sample of boys age 12 to 24 months.
+For each kid, she measures age in months and head circumference in inches.
+After regressing head circumference on age,
+she finds $\hat{\beta}_0 = 17$ and $\hat{\beta}_1 = 1/12$.
+For the following questions,
+assume all relevant assumptions are met.
+
+
+### Part (a)
+
+(2 points)
+What is the estimated mean head circumference for 18-month-old boys?
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$$
+\begin{align*}
+\hat{E}(Y_i|X_i = 18) &= \hat{\beta}_0 + \hat{\beta}_1 (18) \\
+&= 17 + \frac{1}{12} (18) \\
+&= 17 + 1.5 \\
+&= 18.5
+\end{align*}
+$$
+
+The unit is inches, but I didn't take points off if people didn't have units.
+
+I chose these numbers so they would be easy to manipulate
+without a calculator.
+So, I didn't give full credit if someone stopped partway
+and didn't write the final answer.
+
+:::
+
+### Part (b)
+
+(2 points)
+What is the estimated mean difference in head circumference
+between 13-month-old boys and 16-month-old-boys?
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$$
+\begin{align*}
+\hat{E}(Y|X=16) - \hat{E}(Y|X=13) &= \hat{\beta}_0 + \hat{\beta}_1 (16) - \left(\hat{\beta}_0 + \hat{\beta}_1 (13)\right) \\
+&= 3\hat{\beta}_1  \\
+&= \frac{3}{12} \\
+&= \frac{1}{4}
+\end{align*}
+$$
+
+:::
+
+### Part (c)
+
+(2 points)
+What is the estimated mean head circumference for 18-year-old boys,
+according to this model?
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$$
+\begin{align*}
+\hat{E}(Y_i|X_i = 18\times 12) &= \hat{\beta}_0 + \hat{\beta}_1 (18 \times 12) \\
+&= 17 + \frac{1}{12} (18 \times 12) \\
+&= 17 + 18 \\
+&= 35
+\end{align*}
+$$
+
+:::
+
+
+
+
+
+## Problem 2
+
+The same pediatrician recruits a second large sample of boys age 3 to 12 months.
+For each kid, she measures age in months and head circumference in inches.
+After regressing head circumference on $\log_{10}(\text{age})$,
+she finds $\hat{\beta}_0 = 13.5$ and $\hat{\beta}_1 = 4.2$.
+In other words, $\hat{E}(Y|X) = 13.5 + 4.2 \log_{10}(X)$.
+For the following questions,
+assume all relevant assumptions are met.
+
+
+### Part (a)
+
+(2 points)
+What is the estimated mean head circumference for 1-month-old boys?
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$$
+\begin{align*}
+\hat{E}(Y|X=1) &= 13.5 + 4.2 \log_{10}(1) \\
+&= 13.5 + 4.2 (0) \\
+&= 13.5 
+\end{align*}
+$$
+
+:::
+
+### Part (b)
+
+(2 points)
+What is the estimated mean difference in head circumference
+between 3-month-old boys and 30-month-old-boys,
+according to this model?
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$$
+\begin{align*}
+\hat{E}(Y|X=30) - \hat{E}(Y|X=3) &= \hat{\beta}_0 + \hat{\beta}_1 \log_{10}(30) - \left(\hat{\beta}_0 + \hat{\beta}_1 \log_{10}(3)\right) \\
+&= \hat{\beta}_1 \left(\log_{10}(30) -   \log_{10}(3) \right) \\
+&= \hat{\beta}_1 \log_{10}\frac{30}{3} \\
+&= \hat{\beta}_1 \log_{10}(10) \\
+&= \hat{\beta}_1 \\
+&= 4.2
+\end{align*}
+$$
+
+:::
+
+### Part (c)
+
+(2 points)
+What is the population that you can generalize to from this sample?
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Boys age 3 to 12 months.
+People may also have written that you can't generalize beyond the population
+that this pediatrician serves in her office,
+or something like that,
+but I wanted, at a minimum, gender and age.
+
+:::
+
+
+
+## Problem 3
+
+Please label each of the following statements as true or false.
+You do not need to explain your answers.
+If you write T for true and F for false
+and we can't distinguish between your T's and your F's,
+we can't give you credit,
+so please write clearly.
+Each is worth 1 point.
+
+### Part (a)
+
+We use estimands to estimate estimators.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+Estimands are the things we want to estimate.
+Estimators are the things we use to estimate estimands.
+
+:::
+
+### Part (b)
+
+In general, estimands are parameters and estimators are statistics.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+:::
+
+### Part (c)
+
+If the linearity assumption of simple linear regression is violated,
+we cannot interpret the coefficients.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+If the linearity assumption is not met,
+the coefficients are meaningless.
+They're biased.
+
+:::
+
+### Part (d)
+
+Residuals can only be positive.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+If a point falls below the regression line,
+the residual will be negative.
+
+:::
+
+### Part (e)
+
+In general, the fitted value for an observation is equal to the observed
+value of the outcome for that observation.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+If this were true, the residuals would all be zero.
+
+:::
+
+### Part (f)
+
+A q-q plot can help us evaluate the linearity assumption of simple linear regression.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+You can have non-normal residuals but still satisfy
+the linearity assumption.
+
+You can also have normal residuals but not satisfy
+the linearity assumption.
+See the plots below.
+
+```{r}
+# Set seed
+set.seed(1)
+
+# Sample size
+n <- 6e2
+
+# Generate X
+X <- rep(x = as.numeric(NA),
+         times = n)
+for(i in 1:6){
+  X[(n / 6 * (i - 1) + 1):(n / 6 * i)] <- rnorm(n = n / 6,
+                                                mean = (1 + (i - 4) * 2) * pi / 2,
+                                                sd = 0.6)
+}
+
+# Generate error
+epsilon <- rnorm(n = n,
+                 sd = 1)
+
+# Generate outcome
+Y <- X + 3 * cos(X) + epsilon
+
+# Regression
+mod_01 <- lm(Y ~ X)
+
+# Plot
+plot(x = X,
+     y = Y)
+abline(mod_01,
+       col = "blue")
+
+# Residual scatterplot
+plot(x = X,
+     y = mod_01$residuals,
+     ylab = "Residuals")
+abline(h = 0,
+       col = "red")
+
+# Q-Q plot
+qqnorm(mod_01$residuals)
+qqline(mod_01$residuals)
+```
+
+:::
+
+### Part (g)
+
+The term "ordinary least squares" arises from the fact that we minimize
+the sum of squared residuals to estimate the parameters of simple linear regression.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+:::
+
+### Part (h)
+
+The sample average is random and the expected value is fixed.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+:::
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
