@@ -1,6 +1,6 @@
 ---
 title: "Fall 2026 Quiz 3"
-date: "2026-09-18"
+date: "2026-09-25"
 execute:
   echo: false
 ---
