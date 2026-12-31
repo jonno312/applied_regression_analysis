@@ -155,6 +155,19 @@ book:
         - B_past_quizzes/2025_quiz_12.qmd
         - B_past_quizzes/2025_quiz_13.qmd
         - B_past_quizzes/2025_quiz_14.qmd
+        - B_past_quizzes/2026_quiz_01.qmd
+        - B_past_quizzes/2026_quiz_02.qmd
+        - B_past_quizzes/2026_quiz_03.qmd
+        - B_past_quizzes/2026_quiz_04.qmd
+        - B_past_quizzes/2026_quiz_05.qmd
+        - B_past_quizzes/2026_quiz_06.qmd
+        - B_past_quizzes/2026_quiz_07.qmd
+        - B_past_quizzes/2026_quiz_09.qmd
+        - B_past_quizzes/2026_quiz_10.qmd
+        - B_past_quizzes/2026_quiz_11.qmd
+        - B_past_quizzes/2026_quiz_12.qmd
+        - B_past_quizzes/2026_quiz_13.qmd
+        - B_past_quizzes/2026_quiz_14.qmd
 
 format:
   html:
