@@ -1,0 +1,345 @@
+---
+title: "Fall 2026 Quiz 14"
+date: "2026-12-18"
+execute:
+  echo: false
+---
+
+Suppose you have data from a randomized controlled trial,
+where participants were stratified into low, medium, and high risk groups
+before being randomized to treatment or control.
+You have the following variables in your data set:
+
+- `outcome`: This is a continuous variable ranging from 0 to 30.
+- `treat`: This equals 1 for observations in the treatment group
+and 0 for observations in the control group.
+- `med`: This equals 1 for observations that are medium risk
+and 0 for observations that are low or high risk.
+- `high`: This equals 1 for observations that are high risk
+and 0 for observations that are low or medium risk.
+
+By changing the variables you include in the model,
+you obtain these linear regression equations,
+all fit on the same data:
+
+(A) $\hat{E}\left(\texttt{outcome}\middle|\texttt{treat},\texttt{med},\texttt{high}\right) = 11$
+(B) $\hat{E}\left(\texttt{outcome}\middle|\texttt{treat},\texttt{med},\texttt{high}\right) = 14 - 6 \ \texttt{treat}$
+(C) $\hat{E}\left(\texttt{outcome}\middle|\texttt{treat},\texttt{med},\texttt{high}\right) = 12 - 3 \ \texttt{med}$
+(D) $\hat{E}\left(\texttt{outcome}\middle|\texttt{treat},\texttt{med},\texttt{high}\right) = 7.5 + 10.5 \ \texttt{high}$
+(E) $\hat{E}\left(\texttt{outcome}\middle|\texttt{treat},\texttt{med},\texttt{high}\right) = 6 + 3 \ \texttt{med} + 12 \ \texttt{high}$
+(F) $\hat{E}\left(\texttt{outcome}\middle|\texttt{treat},\texttt{med},\texttt{high}\right) = 15 - 6 \ \texttt{treat} - 3 \ \texttt{med}$
+(G) $\hat{E}\left(\texttt{outcome}\middle|\texttt{treat},\texttt{med},\texttt{high}\right) = 10.5 - 6 \ \texttt{treat} + 10.5 \ \texttt{high}$
+(H) $\hat{E}\left(\texttt{outcome}\middle|\texttt{treat},\texttt{med},\texttt{high}\right) = 9 - 6 \ \texttt{treat} + 3 \ \texttt{med} + 12 \ \texttt{high}$
+(I) $\hat{E}\left(\texttt{outcome}\middle|\texttt{treat},\texttt{med},\texttt{high}\right) = 6 + 6 \ \texttt{med} + 18 \ \texttt{high} - 6 \ \texttt{treat} \times \texttt{med} - 12 \ \texttt{treat} \times \texttt{high}$
+(J) $\hat{E}\left(\texttt{outcome}\middle|\texttt{treat},\texttt{med},\texttt{high}\right) = 9 - 3 \ \texttt{treat} + 15 \ \texttt{high} - 9 \ \texttt{treat} \times \texttt{high}$
+(K) $\hat{E}\left(\texttt{outcome}\middle|\texttt{treat},\texttt{med},\texttt{high}\right) = - 1.5 \ \texttt{treat} + 9.75 \ \texttt{med} + 18.75 \ \texttt{high}$
+(L) $\hat{E}\left(\texttt{outcome}\middle|\texttt{treat},\texttt{med},\texttt{high}\right) = 6 \ \texttt{treat} + 12 \ \texttt{med} + 24 \ \texttt{high} - 12 \ \texttt{treat} \times \texttt{med} - 18 \ \texttt{treat}\times \texttt{high}$
+
+Next to each table below,
+write the letter of the corresponding equation.
+The cells of the tables contain
+$\hat{E}\left(\texttt{outcome}\middle|\texttt{treat},\texttt{med},\texttt{high}\right)$.
+
+
+## Table 1
+
+
+
+| | Treatment | Control |
+|:-|:-:|:-:|
+| Low Risk | 6 | 6 |
+| Medium Risk | 6 | 12 |
+| High Risk | 12 | 24 |
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Equation I.
+There's a different relationship between treatment and control for every
+level of risk,
+so there must be an interaction term.
+Every level of risk has different values,
+so `med` and `high` must both be in the model.
+
+
+:::
+
+## Table 2
+
+
+
+| | Treatment | Control |
+|:-|:-:|:-:|
+| Low Risk | 6 | 0 |
+| Medium Risk | 6 | 12 |
+| High Risk | 12 | 24 |
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Equation L.
+This has zero in the low risk/control cell,
+so it must be one of the equations without an intercept.
+It has different relationships between treatment and control
+for every level of risk,
+so it must have an interaction term.
+
+:::
+
+## Table 3
+
+
+
+| | Treatment | Control |
+|:-|:-:|:-:|
+| Low Risk | 7.5 | 7.5 |
+| Medium Risk | 7.5 | 7.5 |
+| High Risk | 18 | 18 |
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Equation D.
+This has one value for anything that's not high risk
+and another value for anything that is high risk,
+so it must be the equation with `high`
+as the only explanatory variable.
+
+:::
+
+## Table 4
+
+
+
+| | Treatment | Control |
+|:-|:-:|:-:|
+| Low Risk | 6 | 9 |
+| Medium Risk | 6 | 9 |
+| High Risk | 12 | 24 |
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Equation J.
+This has the same relationship between treatment and control
+for low and medium risk,
+but a different relationship for high risk.
+So, there must be an interaction term between `treat`
+and `high` but no `med`.
+
+:::
+
+## Table 5
+
+
+
+| | Treatment | Control |
+|:-|:-:|:-:|
+| Low Risk | 8 | 14 |
+| Medium Risk | 8 | 14 |
+| High Risk | 8 | 14 |
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Equation B.
+The only difference is between treatment and control,
+so this must be the model that just has `treat`
+as the only variable.
+
+:::
+
+## Table 6
+
+
+
+| | Treatment | Control |
+|:-|:-:|:-:|
+| Low Risk | 4.5 | 10.5 |
+| Medium Risk | 4.5 | 10.5 |
+| High Risk | 15 | 21 |
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Equation G.
+There's the same relationship between treatment and control for every
+level of risk,
+so there can't be an interaction term.
+Low and medium risk are treated the same,
+so there must be no `med`.
+
+:::
+
+## Table 7
+
+
+
+| | Treatment | Control |
+|:-|:-:|:-:|
+| Low Risk | 11 | 11 |
+| Medium Risk | 11 | 11 |
+| High Risk | 11 | 11 |
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Equation A.
+This has the same value in every cell,
+so it must be the intercept-only model.
+
+:::
+
+## Table 8
+
+
+
+| | Treatment | Control |
+|:-|:-:|:-:|
+| Low Risk | 9 | 15 |
+| Medium Risk | 6 | 12 |
+| High Risk | 9 | 15 |
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Equation F.
+There's the same relationship between treatment and control
+for every level of risk,
+so there can't be an interaction term.
+Low and high risk have the same values,
+so there must be no `high` in the model.
+
+
+:::
+
+## Table 9
+
+
+
+| | Treatment | Control |
+|:-|:-:|:-:|
+| Low Risk | 12 | 12 |
+| Medium Risk | 9 | 9 |
+| High Risk | 12 | 12 |
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Equation C.
+This has one value for medium risk
+and one value for anything that's not medium risk,
+so it must be the model with `med`
+as the only explanatory variable.
+
+
+:::
+
+## Table 10
+
+
+
+| | Treatment | Control |
+|:-|:-:|:-:|
+| Low Risk | 6 | 6 |
+| Medium Risk | 9 | 9 |
+| High Risk | 18 | 18 |
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Equation E.
+This has identical values within risk levels
+and different values between risk levels,
+so it must be the model with `med` and `high`
+but no `treat`.
+
+
+:::
+
+## Table 11
+
+
+
+| | Treatment | Control |
+|:-|:-:|:-:|
+| Low Risk | -1.5 | 0 |
+| Medium Risk | 8.25 | 9.75 |
+| High Risk | 17.25 | 18.75 |
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Equation K.
+This has zero in the low risk/control cell,
+so it must be one of the equations without an intercept.
+It has the same relationship between treatment and control
+for every level of risk,
+so it must not have an interaction term.
+
+
+:::
+
+## Table 12
+
+
+
+| | Treatment | Control |
+|:-|:-:|:-:|
+| Low Risk | 3 | 9 |
+| Medium Risk | 6 | 12 |
+| High Risk | 15 | 21 |
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Equation H.
+There's the same relationship between treatment and control
+for every level of risk,
+so there can't be an interaction term.
+Low, medium, and high risk are all different,
+so `med` and `high` must be in the model.
+
+:::
+
+
+
+
+
+
+
+
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
