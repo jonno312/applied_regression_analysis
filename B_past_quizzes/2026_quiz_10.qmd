@@ -1,0 +1,774 @@
+---
+title: "Fall 2026 Quiz 10"
+date: "2026-11-13"
+execute:
+  echo: false
+---
+
+Suppose I measure systolic blood pressure for a simple random sample of $n$ people.
+I only collect data at 10am and 8pm,
+and only on Saturdays, Sundays, Mondays, and Tuesdays.
+These are the variables in my data set:
+
+- `bp`: Systolic blood pressure, in mmHg.
+- `morning`: This equals 1 if the measurement was made at 10am
+and it equals 0 if the measurement was made at 8pm.
+- `sat`: This equals 1 if the measurement was made on a Saturday
+and 0 otherwise.
+- `mon`: This equals 1 if the measurement was made on a Monday
+and 0 otherwise.
+- `tue`: This equals 1 if the measurement was made on a Tuesday
+and 0 otherwise.
+
+Suppose I intend to fit the following linear regression models:
+
+1. $E\left(\texttt{bp}\middle|\texttt{morning},\texttt{sat},\texttt{mon},\texttt{tue}\right) = \alpha_0 + \alpha_1 \texttt{morning} + \alpha_2 \texttt{sat} + \alpha_3 \texttt{mon} + \alpha_4 \texttt{tue}$
+2. $E\left(\texttt{bp}\middle|\texttt{morning},\texttt{sat},\texttt{mon},\texttt{tue}\right) = \beta_0 + \beta_1 \texttt{morning} + \beta_2 \texttt{sat} + \beta_3 \left(\texttt{mon} + \texttt{tue}\right)$
+3. $E\left(\texttt{bp}\middle|\texttt{morning},\texttt{mon},\texttt{tue}\right) = \gamma_0 + \gamma_1 \texttt{morning} + \gamma_2 \left(\texttt{mon} + \texttt{tue}\right) + \gamma_3 \texttt{morning} \times \left(\texttt{mon} + \texttt{tue}\right)$
+4. $E\left(\texttt{bp}\middle|\texttt{morning},\texttt{mon},\texttt{tue}\right) = \delta_0 + \delta_1 \texttt{morning} + \delta_2 \texttt{morning} \times \left(\texttt{mon} + \texttt{tue}\right)$
+
+For each of the following interpretations,
+identify the corresponding coefficient
+or sum of coefficients from the correct model above.
+Some interpretations have two correct answers;
+in order to get full points for these interpretations,
+you must provide both correct answers.
+It may help to fill out the table below,
+although it's not worth any points.
+Each interpretation below is worth two points.
+
+| | `morning` | `sat` | `mon` | `tue` | `mon + tue` |
+|:-|:-:|:-:|:-:|:-:|:-:|
+| 10am on Saturday |  |  |  |  |  |
+| 10am on Sunday |  |  |  |  |  |
+| 10am on Monday |  |  |  |  |  |
+| 10am on Tuesday |  |  |  |  |  |
+| 8pm on Saturday |  |  |  |  |  |
+| 8pm on Sunday |  |  |  |  |  |
+| 8pm on Monday |  |  |  |  |  |
+| 8pm on Tuesday | |  |  |  |  |
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+| | `morning` | `sat` | `mon` | `tue` | `mon + tue` |
+|:-|:-:|:-:|:-:|:-:|:-:|
+| 10am on Saturday | 1 | 1 | 0 | 0 | 0 |
+| 10am on Sunday | 1 | 0 | 0 | 0 | 0 |
+| 10am on Monday | 1 | 0 | 1 | 0 | 1 |
+| 10am on Tuesday | 1 | 0 | 0 | 1 | 1 |
+| 8pm on Saturday | 0 | 1 | 0 | 0 | 0 |
+| 8pm on Sunday | 0 | 0 | 0 | 0 | 0 |
+| 8pm on Monday | 0 | 0 | 1 | 0 | 1 |
+| 8pm on Tuesday |0 | 0 | 0 | 1 | 1 |
+
+:::
+
+
+
+
+::: {.callout-note}
+
+In retrospect, I should've included an instruction
+to only use each answer once.
+In grading, we didn't take off any points for providing an additional incorrect
+parameter,
+so students could've gamed the system by listing every single parameter for
+every single interpretation.
+
+:::
+
+
+
+## Problem 1
+
+
+The expected difference in systolic blood pressure between Saturday and Sunday,
+holding time of day constant.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$\alpha_2$ or $\beta_2$
+
+**Math**
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning},\texttt{sat} = 1,\texttt{mon} = 0,\texttt{tue} = 0\right) - E\left(\texttt{bp}\middle|\texttt{morning},\texttt{sat} = 0,\texttt{mon} = 0,\texttt{tue} = 0\right) \\
+&= \alpha_0 + \alpha_1 \texttt{morning} + \alpha_2 (1) + \alpha_3 (0) + \alpha_4 (0) - \left(\alpha_0 + \alpha_1 \texttt{morning} + \alpha_2 (0) + \alpha_3 (0) + \alpha_4 (0)\right) \\
+&= \alpha_0 + \alpha_1 \texttt{morning} + \alpha_2   - \left(\alpha_0 + \alpha_1 \texttt{morning} \right) \\
+&= \alpha_0 + \alpha_1 \texttt{morning} + \alpha_2   - \alpha_0 - \alpha_1 \texttt{morning}  \\
+&= \alpha_2
+\end{align*}
+$$
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning},\texttt{sat} = 1,\texttt{mon} = 0,\texttt{tue} = 0\right) - E\left(\texttt{bp}\middle|\texttt{morning},\texttt{sat} = 0,\texttt{mon} = 0,\texttt{tue} = 0\right) \\
+&= \beta_0 + \beta_1 \texttt{morning} + \beta_2 (1) + \beta_3 \left(0 + 0\right) - \left(\beta_0 + \beta_1 \texttt{morning} + \beta_2 (0) + \beta_3 \left(0 + 0\right)\right) \\
+&= \beta_0 + \beta_1 \texttt{morning} + \beta_2   - \left(\beta_0 + \beta_1 \texttt{morning} \right) \\
+&= \beta_0 + \beta_1 \texttt{morning} + \beta_2   - \beta_0 - \beta_1 \texttt{morning}  \\
+&=  \beta_2      \\
+&= \beta_2
+\end{align*}
+$$
+
+**Heuristics**
+
+
+- We know we're looking for a coefficient on `sat`,
+because the comparison is Saturday to Sunday.
+- Since we're holding time of day constant,
+there can't be an interaction between `sat` and `morning`.
+
+
+:::
+
+## Problem 2
+
+The expected difference in systolic blood pressure between Monday or Tuesday
+and Sunday, holding time of day constant.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$\beta_3$
+
+**Math**
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning},\texttt{sat} = 0,\texttt{mon} = 1,\texttt{tue} = 0\right) - E\left(\texttt{bp}\middle|\texttt{morning},\texttt{sat} = 0,\texttt{mon} = 0,\texttt{tue} = 0\right) \\
+&= \beta_0 + \beta_1 \texttt{morning} + \beta_2 (0) + \beta_3 \left(1 + 0\right) - \left(\beta_0 + \beta_1 \texttt{morning} + \beta_2 (0) + \beta_3 \left(0 + 0\right)\right) \\
+&= \beta_0 + \beta_1 \texttt{morning}  + \beta_3  - \left(\beta_0 + \beta_1 \texttt{morning} \right) \\
+&= \beta_0 + \beta_1 \texttt{morning}  + \beta_3  - \beta_0 - \beta_1 \texttt{morning} \\
+&=  \beta_3 
+\end{align*}
+$$
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning},\texttt{sat} = 0,\texttt{mon} = 0,\texttt{tue} = 1\right) - E\left(\texttt{bp}\middle|\texttt{morning},\texttt{sat} = 0,\texttt{mon} = 0,\texttt{tue} = 0\right) \\
+&= \beta_0 + \beta_1 \texttt{morning} + \beta_2 (0) + \beta_3 \left(0 + 1\right) - \left(\beta_0 + \beta_1 \texttt{morning} + \beta_2 (0) + \beta_3 \left(0 + 0\right)\right) \\
+&= \beta_0 + \beta_1 \texttt{morning}  + \beta_3  - \left(\beta_0 + \beta_1 \texttt{morning} \right) \\
+&= \beta_0 + \beta_1 \texttt{morning}  + \beta_3  - \beta_0 - \beta_1 \texttt{morning}  \\
+&= \beta_3
+\end{align*}
+$$
+
+**Heuristics**
+
+
+- We know we're looking for a coefficient on `mon + tue`,
+because the comparison is Monday or Tuesday to Sunday.
+- There can't be an interaction between `morning` and `mon + tue`
+because we're holding time of day constant.
+
+:::
+
+## Problem 3
+
+The expected difference in systolic blood pressure between Monday and Sunday,
+holding time of day constant.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$\alpha_3$
+
+**Math**
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning},\texttt{sat} = 0,\texttt{mon} = 1,\texttt{tue} = 0\right) - E\left(\texttt{bp}\middle|\texttt{morning},\texttt{sat} = 0,\texttt{mon} = 0,\texttt{tue} = 0\right) \\
+&= \alpha_0 + \alpha_1 \texttt{morning} + \alpha_2 (0) + \alpha_3 (1) + \alpha_4 (0) - \left(\alpha_0 + \alpha_1 \texttt{morning} + \alpha_2 (0) + \alpha_3 (0) + \alpha_4 (0)\right) \\
+&= \alpha_0 + \alpha_1 \texttt{morning} + \alpha_3  - \left(\alpha_0 + \alpha_1 \texttt{morning} \right) \\
+&= \alpha_0 + \alpha_1 \texttt{morning} + \alpha_3  - \alpha_0 - \alpha_1 \texttt{morning} \\
+&= \alpha_3  \\
+\end{align*}
+$$
+
+**Heuristics**
+
+
+- We know we're looking for a coefficient on `mon`
+because the comparison is Monday to Sunday.
+- There can't be an interaction between `mon` and `morning`
+because we're holding time of day constant.
+
+:::
+
+## Problem 4
+
+The expected difference in systolic blood pressure between Tuesday and Sunday,
+holding time of day constant.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$\alpha_4$
+
+**Math**
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning},\texttt{sat} = 0,\texttt{mon} = 0,\texttt{tue} = 1\right) - E\left(\texttt{bp}\middle|\texttt{morning},\texttt{sat} = 0,\texttt{mon} = 0,\texttt{tue} = 0\right) \\
+&= \alpha_0 + \alpha_1 \texttt{morning} + \alpha_2 (0) + \alpha_3 (0) + \alpha_4 (1) - \left(\alpha_0 + \alpha_1 \texttt{morning} + \alpha_2 (0) + \alpha_3 (0) + \alpha_4 (0)\right) \\
+&= \alpha_0 + \alpha_1 \texttt{morning} + \alpha_4  - \left(\alpha_0 + \alpha_1 \texttt{morning} \right) \\
+&= \alpha_0 + \alpha_1 \texttt{morning} + \alpha_4  - \alpha_0 - \alpha_1 \texttt{morning}  \\
+&=  \alpha_4  
+\end{align*}
+$$
+
+**Heuristics**
+
+
+- We know we're looking for a coefficient on `tue`
+because the comparison is Tuesday to Sunday.
+- There can't be an interaction between `tue` and `morning`
+because we're holding time of day constant.
+
+:::
+
+## Problem 5
+
+The expected difference in systolic blood pressure between morning and evening,
+holding day of the week constant.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$\alpha_1$
+
+**Math**
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{sat},\texttt{mon},\texttt{tue}\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{sat},\texttt{mon},\texttt{tue}\right) \\
+&= \alpha_0 + \alpha_1 (1) + \alpha_2 \texttt{sat} + \alpha_3 \texttt{mon} + \alpha_4 \texttt{tue} - \left(\alpha_0 + \alpha_1 (0) + \alpha_2 \texttt{sat} + \alpha_3 \texttt{mon} + \alpha_4 \texttt{tue}\right) \\
+&= \alpha_0 + \alpha_1  + \alpha_2 \texttt{sat} + \alpha_3 \texttt{mon} + \alpha_4 \texttt{tue} - \left(\alpha_0  + \alpha_2 \texttt{sat} + \alpha_3 \texttt{mon} + \alpha_4 \texttt{tue}\right) \\
+&= \alpha_0 + \alpha_1  + \alpha_2 \texttt{sat} + \alpha_3 \texttt{mon} + \alpha_4 \texttt{tue} - \alpha_0  - \alpha_2 \texttt{sat} - \alpha_3 \texttt{mon} - \alpha_4 \texttt{tue} \\
+&= \alpha_1 
+\end{align*}
+$$
+
+$\beta_1$ is not a correct answer for this interpretation.
+You could arrive at $\beta_1$ by comparing the expected systolic blood pressure
+between morning and evening on two different days.
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{sat} = 0,\texttt{mon} = 1,\texttt{tue} = 0\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{sat} = 0,\texttt{mon} = 0,\texttt{tue} = 1\right) \\
+&= \beta_0 + \beta_1 (1) + \beta_2 (0) + \beta_3 \left(1 + 0\right) - \left(\beta_0 + \beta_1 (0) + \beta_2 (0) + \beta_3 \left(0 + 1\right)\right) \\
+&= \beta_0 + \beta_1  + \beta_3  - \left(\beta_0 + \beta_3 \right) \\
+&= \beta_0 + \beta_1  + \beta_3  - \beta_0 - \beta_3  \\
+&=  \beta_1 
+\end{align*}  
+$$
+
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{sat} = 0,\texttt{mon} = 0,\texttt{tue} = 1\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{sat} = 0,\texttt{mon} = 1,\texttt{tue} = 0\right) \\
+&= \beta_0 + \beta_1 (1) + \beta_2 (0) + \beta_3 \left(0 + 1\right) - \left(\beta_0 + \beta_1 (0) + \beta_2 (0) + \beta_3 \left(1 + 0\right)\right) \\
+&= \beta_0 + \beta_1  + \beta_3  - \left(\beta_0  + \beta_3 \right) \\
+&= \beta_0 + \beta_1  + \beta_3  - \beta_0  - \beta_3  \\
+&= \beta_1  
+\end{align*} 
+$$
+
+**Heuristics**
+
+
+- We know we're looking for a coefficient on `morning`
+because the comparison is morning to evening.
+- There can't be an interaction between `morning` and any of the day of the week variables
+because we're holding day of the week constant.
+- $\beta_1$ is not a correct answer for this interpretation.
+You could arrive at $\beta_1$ by comparing the expected systolic blood pressure
+between morning and evening on two different days.
+
+:::
+
+## Problem 6
+
+The expected difference in systolic blood pressure between a measurement
+in the morning on a Saturday or Sunday
+and a measurement made in the evening on any of the four days.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$\delta_1$
+
+**Math**
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{mon} = 0,\texttt{tue} = 0\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{mon} = 1,\texttt{tue} = 0\right) \\
+&= \delta_0 + \delta_1 (1) + \delta_2 (1) \times \left(0 + 0\right) - \left(\delta_0 + \delta_1 (0) + \delta_2 (0) \times \left(1 + 0\right)\right) \\
+&= \delta_0 + \delta_1   - \left(\delta_0 \right) \\
+&= \delta_1
+\end{align*}
+$$
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{mon} = 0,\texttt{tue} = 0\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{mon} = 0,\texttt{tue} = 1\right) \\
+&= \delta_0 + \delta_1 (1) + \delta_2 (1) \times \left(0 + 0\right) - \left(\delta_0 + \delta_1 (0) + \delta_2 (0) \times \left(0 + 1\right)\right) \\
+&= \delta_0 + \delta_1   - \left(\delta_0 \right) \\
+&= \delta_1
+\end{align*}
+$$
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{mon} = 0,\texttt{tue} = 0\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{mon} = 0,\texttt{tue} = 0\right) \\
+&= \delta_0 + \delta_1 (1) + \delta_2 (1) \times \left(0 + 0\right) - \left(\delta_0 + \delta_1 (0) + \delta_2 (0) \times \left(0 + 0\right)\right) \\
+&= \delta_0 + \delta_1  - \left(\delta_0 \right) \\
+&= \delta_1
+\end{align*}
+$$
+
+**Heuristics**
+
+
+- We know we're looking for a coefficient on `morning` because
+the comparison is morning to evening.
+We are not necessarily comparing days of the week
+because the statement says,
+"a measurement
+in the morning on a Saturday or Sunday
+and a measurement made in the evening on any of the four days."
+The second part of that phrase includes Saturday and Sunday as possibilities,
+so the day of the week might not change.
+- We know it has to be one of the models with an interaction
+because we're not saying "holding day of the week constant".
+- We know it can't be Model 3 because if it were we would say
+that both measurements were made on a Monday or Tuesday
+or we would say both measurements were made on a Saturday or Sunday.
+
+
+
+:::
+
+## Problem 7
+
+The expected systolic blood pressure at 8pm on a Saturday or Sunday.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$\gamma_0$
+
+**Math**
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{mon} = 0,\texttt{tue} = 0\right)  \\
+&= \gamma_0 + \gamma_1 (0) + \gamma_2 \left(0 + 0\right) + \gamma_3 (0) \times \left(0 + 0\right)  \\
+&= \gamma_0 \\
+\end{align*}
+$$
+
+
+**Heuristics**
+
+
+- Our usual heuristic is that
+the intercept in linear regression is  the expected value of the outcome
+when all the explanatory variables are equal to zero.
+- Because we're working with dummy variables,
+a zero can be interpreted as "not".
+- We know this is the expected value of the outcome when it is not morning,
+not Monday, and not Tuesday.
+
+:::
+
+## Problem 8
+
+The expected systolic blood pressure at 8pm on a Sunday.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$\alpha_0$ or $\beta_0$
+
+**Math**
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{sat} = 0,\texttt{mon} = 0,\texttt{tue} = 0\right)  \\
+&= \alpha_0 + \alpha_1 (0) + \alpha_2 (0) + \alpha_3 (0) + \alpha_4 (0)  \\
+&= \alpha_0
+\end{align*}
+$$
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{sat} = 0,\texttt{mon} = 0,\texttt{tue} = 0\right)  \\
+&= \beta_0 + \beta_1 (0) + \beta_2 (0) + \beta_3 \left(0 + 0\right)  \\
+&= \beta_0
+\end{align*}  
+$$
+
+**Heuristics**
+
+
+- Our usual heuristic is that
+the intercept in linear regression is  the expected value of the outcome
+when all the explanatory variables are equal to zero.
+- Because we're working with dummy variables,
+a zero can be interpreted as "not".
+- We know this is the expected value of the outcome when it is not morning,
+not Saturday, not Monday, and not Tuesday.
+
+:::
+
+## Problem 9
+
+The expected difference in systolic blood pressure between morning and evening
+on a Saturday or Sunday.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$\gamma_1$
+
+**Math**
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{mon} = 0,\texttt{tue} = 0\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{mon} = 0,\texttt{tue} = 0\right) \\
+&= \gamma_0 + \gamma_1 (1) + \gamma_2 \left(0 + 0\right) + \gamma_3 (1) \times \left(0 + 0\right) - \left(\gamma_0 + \gamma_1 (0) + \gamma_2 \left(0 + 0\right) + \gamma_3 (0) \times \left(0 + 0\right)\right) \\
+&= \gamma_0 + \gamma_1  - \left(\gamma_0 \right) \\
+&= \gamma_1
+\end{align*}
+$$
+
+**Heuristics**
+
+
+- We know we're looking for a coefficient on `morning`
+because the comparison is morning to evening.
+- Since we're setting the day of the week to the reference group,
+there must be an interaction between `morning` and `mon + tue`,
+and that interaction term must be zeroed out.
+
+:::
+
+## Problem 10
+
+The expected difference in systolic blood pressure between Monday or Tuesday
+and Saturday or Sunday, where both are measured in the evening.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$\gamma_2$
+
+**Math**
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{mon} = 1,\texttt{tue} = 0\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{mon} = 0,\texttt{tue} = 0\right) \\
+&= \gamma_0 + \gamma_1 (0) + \gamma_2 \left(1 + 0\right) + \gamma_3 (0) \times \left(1 + 0\right) - \left(\gamma_0 + \gamma_1 (0) + \gamma_2 \left(0 + 0\right) + \gamma_3 (0) \times \left(0 + 0\right)\right) \\
+&= \gamma_0  + \gamma_2   - \left(\gamma_0    \right) \\
+&= \gamma_2
+\end{align*}
+$$
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{mon} = 0,\texttt{tue} = 1\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{mon} = 0,\texttt{tue} = 0\right) \\
+&= \gamma_0 + \gamma_1 (0) + \gamma_2 \left(0 + 1\right) + \gamma_3 (0) \times \left(0 + 1\right) - \left(\gamma_0 + \gamma_1 (0) + \gamma_2 \left(0 + 0\right) + \gamma_3 (0) \times \left(0 + 0\right)\right) \\
+&= \gamma_0  + \gamma_2   - \left(\gamma_0 \right) \\
+&= \gamma_2
+\end{align*}
+$$
+
+**Heuristics**
+
+
+- We know we're looking for a coefficient on `mon + tue`
+because the comparison is Monday or Tuesday to Saturday or Sunday.
+- Since we're setting time of day to the reference level,
+we know there's an interaction between `mon + tue` and `morning`
+and the interaction term must be zeroed out.
+
+:::
+
+## Problem 11
+
+The expected difference in systolic blood pressure between a measurement
+in the morning on a Monday or Tuesday
+and a measurement made in the evening on any of the four days.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$\delta_1 + \delta_2$
+
+**Math**
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{mon} = 1,\texttt{tue} = 0\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{mon} = 1,\texttt{tue} = 0\right) \\
+&= \delta_0 + \delta_1 (1) + \delta_2 (1) \times \left(1 + 0\right) - \left(\delta_0 + \delta_1 (0) + \delta_2 (0) \times \left(1 + 0\right)\right) \\
+&= \delta_0 + \delta_1  + \delta_2  - \left(\delta_0 \right) \\
+&= \delta_1 + \delta_2
+\end{align*}
+$$
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{mon} = 1,\texttt{tue} = 0\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{mon} = 0,\texttt{tue} = 1\right) \\
+&= \delta_0 + \delta_1 (1) + \delta_2 (1) \times \left(1 + 0\right) - \left(\delta_0 + \delta_1 (0) + \delta_2 (0) \times \left(0 + 1\right)\right) \\
+&= \delta_0 + \delta_1  + \delta_2  - \left(\delta_0 \right) \\
+&= \delta_1 + \delta_2
+\end{align*}
+$$
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{mon} = 1,\texttt{tue} = 0\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{mon} = 0,\texttt{tue} = 0\right) \\
+&= \delta_0 + \delta_1 (1) + \delta_2 (1) \times \left(1 + 0\right) - \left(\delta_0 + \delta_1 (0) + \delta_2 (0) \times \left(0 + 0\right)\right) \\
+&= \delta_0 + \delta_1  + \delta_2  - \left(\delta_0 \right) \\
+&= \delta_1 + \delta_2
+\end{align*}
+$$
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{mon} = 0,\texttt{tue} = 1\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{mon} = 1,\texttt{tue} = 0\right) \\
+&= \delta_0 + \delta_1 (1) + \delta_2 (1) \times \left(0 + 1\right) - \left(\delta_0 + \delta_1 (0) + \delta_2 (0) \times \left(1 + 0\right)\right) \\
+&= \delta_0 + \delta_1 + \delta_2  - \left(\delta_0 \right) \\
+&= \delta_1 + \delta_2
+\end{align*}
+$$
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{mon} = 0,\texttt{tue} = 1\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{mon} = 0,\texttt{tue} = 1\right) \\
+&= \delta_0 + \delta_1 (1) + \delta_2 (1) \times \left(0 + 1\right) - \left(\delta_0 + \delta_1 (0) + \delta_2 (0) \times \left(0 + 1\right)\right) \\
+&= \delta_0 + \delta_1  + \delta_2  - \left(\delta_0 \right) \\
+&= \delta_1  + \delta_2
+\end{align*}
+$$
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{mon} = 0,\texttt{tue} = 1\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{mon} = 0,\texttt{tue} = 0\right) \\
+&= \delta_0 + \delta_1 (1) + \delta_2 (1) \times \left(0 + 1\right) - \left(\delta_0 + \delta_1 (0) + \delta_2 (0) \times \left(0 + 0\right)\right) \\
+&= \delta_0 + \delta_1  + \delta_2  - \left(\delta_0 \right) \\
+&= \delta_1 + \delta_2
+\end{align*}
+$$
+
+**Heuristics**
+
+
+- The comparison is morning to evening,
+so we need a coefficient on `morning`.
+- This interpretation is super weird,
+so it's probably from the weird model,
+i.e., the one that has an interaction but not all main effects.
+
+:::
+
+## Problem 12
+
+The expected difference in systolic blood pressure between Monday or Tuesday
+and Saturday or Sunday, where both are measured in the morning.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$\gamma_2 + \gamma_3$ or $\delta_2$
+
+**Math**
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{mon} = 1,\texttt{tue} = 0\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{mon} = 0,\texttt{tue} = 0\right) \\
+&= \gamma_0 + \gamma_1 (1) + \gamma_2 \left(1 + 0\right) + \gamma_3 (1) \times \left(1 + 0\right) - \left(\gamma_0 + \gamma_1 (1) + \gamma_2 \left(0 + 0\right) + \gamma_3 (1) \times \left(0 + 0\right)\right) \\
+&= \gamma_0 + \gamma_1  + \gamma_2  + \gamma_3  - \left(\gamma_0 + \gamma_1  \right) \\
+&= \gamma_0 + \gamma_1  + \gamma_2  + \gamma_3  - \gamma_0 - \gamma_1   \\
+&= \gamma_2  + \gamma_3 
+\end{align*}
+$$
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{mon} = 0,\texttt{tue} = 1\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{mon} = 0,\texttt{tue} = 0\right) \\
+&= \gamma_0 + \gamma_1 (1) + \gamma_2 \left(0 + 1\right) + \gamma_3 (1) \times \left(0 + 1\right) - \left(\gamma_0 + \gamma_1 (1) + \gamma_2 \left(0 + 0\right) + \gamma_3 (1) \times \left(0 + 0\right)\right) \\
+&= \gamma_0 + \gamma_1 + \gamma_2  + \gamma_3  - \left(\gamma_0 + \gamma_1  \right) \\
+&= \gamma_0 + \gamma_1 + \gamma_2  + \gamma_3  - \gamma_0 - \gamma_1   \\
+&=  \gamma_2  + \gamma_3  
+\end{align*}
+$$
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{mon} = 1,\texttt{tue} = 0\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{mon} = 0,\texttt{tue} = 0\right) \\
+&= \delta_0 + \delta_1 (1) + \delta_2 (1) \times \left(1 + 0\right) - \left(\delta_0 + \delta_1 (1) + \delta_2 (1) \times \left(0 + 0\right)\right) \\
+&= \delta_0 + \delta_1 + \delta_2  - \left(\delta_0 + \delta_1  \right) \\
+&= \delta_0 + \delta_1 + \delta_2  - \delta_0 - \delta_1   \\
+&= \delta_2
+\end{align*}
+$$
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{mon} = 0,\texttt{tue} = 1\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{mon} = 0,\texttt{tue} = 0\right) \\
+&= \delta_0 + \delta_1 (1) + \delta_2 (1) \times \left(0 + 1\right) - \left(\delta_0 + \delta_1 (1) + \delta_2 (1) \times \left(0 + 0\right)\right) \\
+&= \delta_0 + \delta_1  + \delta_2  - \left(\delta_0 + \delta_1 \right) \\
+&= \delta_0 + \delta_1  + \delta_2  - \delta_0 - \delta_1  \\
+&= \delta_2
+\end{align*}
+$$
+
+**Heuristics**
+
+
+- The comparison is Monday or Tuesday to Saturday or Sunday,
+so we need a coefficient on `mon + tue`.
+- We're fixing the other variable at something,
+so this must come from a model with an interaction term.
+- Specifically, we're fixing the other variable at morning,
+so we need the coefficient on `morning`.
+- To get $\delta_2$, I think you should do the math.
+
+:::
+
+## Problem 13
+
+The expected difference in systolic blood pressure between morning and evening,
+where both are measured on a Monday or Tuesday.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$\gamma_1 + \gamma_3$
+
+**Math**
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{mon} = 1,\texttt{tue} = 0\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{mon} = 1,\texttt{tue} = 0\right) \\
+&= \gamma_0 + \gamma_1 (1) + \gamma_2 \left(1 + 0\right) + \gamma_3 (1) \times \left(1 + 0\right) - \left(\gamma_0 + \gamma_1 (0) + \gamma_2 \left(1 + 0\right) + \gamma_3 (0) \times \left(1 + 0\right)\right) \\
+&= \gamma_0 + \gamma_1  + \gamma_2  + \gamma_3  - \left(\gamma_0  + \gamma_2 \right) \\
+&= \gamma_0 + \gamma_1  + \gamma_2  + \gamma_3  - \gamma_0  - \gamma_2  \\
+&= \gamma_1   + \gamma_3 
+\end{align*}
+$$
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{mon} = 0,\texttt{tue} = 1\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{mon} = 0,\texttt{tue} = 1\right) \\
+&= \gamma_0 + \gamma_1 (1) + \gamma_2 \left(0 + 1\right) + \gamma_3 (1) \times \left(0 + 1\right) - \left(\gamma_0 + \gamma_1 (0) + \gamma_2 \left(0 + 1\right) + \gamma_3 (0) \times \left(0 + 1\right)\right) \\
+&= \gamma_0 + \gamma_1  + \gamma_2  + \gamma_3  - \left(\gamma_0  + \gamma_2  \right) \\
+&= \gamma_0 + \gamma_1  + \gamma_2  + \gamma_3  -\gamma_0  - \gamma_2   \\
+&= \gamma_1   + \gamma_3  
+\end{align*}
+$$
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{mon} = 1,\texttt{tue} = 0\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{mon} = 0,\texttt{tue} = 1\right) \\
+&= \gamma_0 + \gamma_1 (1) + \gamma_2 \left(1 + 0\right) + \gamma_3 (1) \times \left(1 + 0\right) - \left(\gamma_0 + \gamma_1 (0) + \gamma_2 \left(0 + 1\right) + \gamma_3 (0) \times \left(0 + 1\right)\right) \\
+&= \gamma_0 + \gamma_1  + \gamma_2 + \gamma_3  - \left(\gamma_0  + \gamma_2 \right) \\
+&= \gamma_0 + \gamma_1  + \gamma_2 + \gamma_3  - \gamma_0 - \gamma_2  \\
+&= \gamma_1   + \gamma_3  
+\end{align*}
+$$
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 1,\texttt{mon} = 0,\texttt{tue} = 1\right) - E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{mon} = 1,\texttt{tue} = 0\right) \\
+&= \gamma_0 + \gamma_1 (1) + \gamma_2 \left(0 + 1\right) + \gamma_3 (1) \times \left(0 + 1\right) - \left(\gamma_0 + \gamma_1 (0) + \gamma_2 \left(1 + 0\right) + \gamma_3 (0) \times \left(1 + 0\right)\right) \\
+&= \gamma_0 + \gamma_1  + \gamma_2 + \gamma_3  - \left(\gamma_0  + \gamma_2  \right) \\
+&= \gamma_0 + \gamma_1  + \gamma_2 + \gamma_3  - \gamma_0  - \gamma_2   \\
+&=  \gamma_1   + \gamma_3   
+\end{align*}
+$$
+
+
+**Heuristics**
+
+
+- The comparison is morning to evening,
+so we need the coefficient on `morning`.
+- We're fixing day of the week at something,
+so there must be an interaction in the model.
+- We're fixing day of the week at Monday or Tuesday,
+so we need the coefficient on `mon + tue`.
+
+:::
+
+## Problem 14
+
+The expected systolic blood pressure in the evening.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$\delta_0$
+
+**Math**
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{mon} = 1,\texttt{tue} = 0\right) \\
+&= \delta_0 + \delta_1 (0) + \delta_2 (0) \times \left(1 + 0\right)  \\
+&= \delta_0 
+\end{align*}
+$$
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{mon} = 0,\texttt{tue} = 1\right) \\
+&= \delta_0 + \delta_1 (0) + \delta_2 (0) \times \left(0 + 1\right)  \\
+&= \delta_0 
+\end{align*}
+$$
+
+$$
+\begin{align*}
+&E\left(\texttt{bp}\middle|\texttt{morning} = 0,\texttt{mon} = 0,\texttt{tue} = 0\right) \\
+&= \delta_0 + \delta_1 (0) + \delta_2 (0) \times \left(0 + 0\right)  \\
+&= \delta_0 
+\end{align*}
+$$
+
+**Heuristics**
+
+
+- This is, unfortunately,
+an exception to the statement that "The intercept in linear regression is  the expected value of the outcome
+when all the explanatory variables are equal to zero."
+For this model, we don't need *all* the explanatory variables to equal zero
+to arrive at the intercept.
+All we need is for `morning` to be equal to zero.
+- Because we're working with dummy variables,
+a zero can be interpreted as "not".
+- We know this is the expected value of the outcome when it is not morning.
+
+:::
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
