@@ -14,7 +14,17 @@
     "href": "index.html#description",
     "title": "Applied Regression Analysis",
     "section": "Description",
-    "text": "Description\nThis is a (bare-bones, first-draft) textbook on applied regression analysis. It’s a “Just the facts, ma’am”-style treatment of the material that focuses more on concepts and less on math.\nThe course as I teach it is built around this course description, which I did not write:\n\nTopics include model interpretation, model building, and model assessment for linear regression with continuous outcomes, logistic regression with binary outcomes, and proportional hazards regression with survival time outcomes. Specific topics include regression diagnostics, confounding and effect modification, goodness of fit, data transformations, splines and additive models, ordinal, multinomial, and conditional logistic regression, generalized linear models, overdispersion, Poisson regression for rate outcomes, hazard functions, and missing data. The course will provide students with the skills necessary to perform regression analyses and to critically interpret statistical issues related to regression applications in the public health literature.",
+    "text": "Description\nThis is a textbook on applied regression analysis. It’s a “Just the facts, ma’am”-style treatment of the material that focuses more on concepts and less on math.\nThe course as I teach it is built around this course description, which I did not write:\n\nTopics include model interpretation, model building, and model assessment for linear regression with continuous outcomes, logistic regression with binary outcomes, and proportional hazards regression with survival time outcomes. Specific topics include regression diagnostics, confounding and effect modification, goodness of fit, data transformations, splines and additive models, ordinal, multinomial, and conditional logistic regression, generalized linear models, overdispersion, Poisson regression for rate outcomes, hazard functions, and missing data. The course will provide students with the skills necessary to perform regression analyses and to critically interpret statistical issues related to regression applications in the public health literature.",
+    "crumbs": [
+      "Preface"
+    ]
+  },
+  {
+    "objectID": "index.html#audience",
+    "href": "index.html#audience",
+    "title": "Applied Regression Analysis",
+    "section": "Audience",
+    "text": "Audience\nThe people who take my course are all graduate students. Most are one-year MPH students who are in medical school, have completed medical school and are about to apply for residency programs, or are working physicians. Some are two-year master’s students, and some are PhD students. All have taken an introductory course in statistics or biostatistics. In general, the students enrolled in my course have not taken a math class in a long time.",
     "crumbs": [
       "Preface"
     ]
@@ -34,7 +44,7 @@
     "href": "index.html#ai",
     "title": "Applied Regression Analysis",
     "section": "AI",
-    "text": "AI\nI did not use AI to create these materials. I thought that creating them myself would make me a better teacher and statistician.",
+    "text": "AI\nI did not use AI to create these materials. I thought that creating them myself would make me a better teacher and statistician. I did use AI to double-check my arithmetic on Quiz 14 from 2026.",
     "crumbs": [
       "Preface"
     ]
@@ -3685,7 +3695,7 @@
     "href": "A_problems_with_coding/model_selection_solutions.html",
     "title": "102  Model Selection (Solutions)",
     "section": "",
-    "text": "# Load packages\nlibrary(readxl)\n\nThis problem uses data from “Association between particulate air pollution exposure during pregnancy and postpartum maternal psychological functioning” (Sheffield et al., 2018). This is a direct link to the data. Download the data and put the file in the same folder as this Quarto document.\n\n# Load data\na &lt;- read_xls(\"pone.0195267.s001.xls\")\n\nNew names:\n• `` -&gt; `...1`\n\n# Remove the first column that R added for some unknown reason\na$...1 &lt;- NULL\n\nThe purpose of this problem is to demonstrate model selection when the goal is prediction. We will try to predict pmw1, which is the “particulate matter (PM2.5) weekly average from” week 1 of gestation. (I’m quoting the Data Dictionary in sheet 2 of the Excel file.) We’ll allow ourselves to use any variable in the data set from mat_age through lookfwd612. In other words, we’re excluding from consideration random_id and all the pmw variables. Just to make that more clear, I’m going to remove anything that’s not our outcome or an eligible explanatory variable.\n\na$randomid &lt;- NULL\nexclude &lt;- paste0(\"pmw\",\n                  2:40)\na &lt;- a[ ,!(colnames(a) %in% exclude)]\n\n\n102.0.1 Part (a)\nIf our goal is prediction, we should evaluate our model based on how well it predicts new data. So, we should randomly split our data into a training set and a test set. We can fit our models on the training set and test them on the test set.\nRandomly select 80% of the data set and store it as a training set. Store the remaining 20% as a test set.\n\nn &lt;- nrow(a)\nn_train &lt;- round(0.8 * n)\nid_train &lt;- sort(sample(x = n,\n                        size = n_train))\na_train &lt;- a[id_train, ]\na_test &lt;- a[!(1:n %in% id_train), ]\n\n\n\n102.0.2 Part (b)\nUse the training set to regress the outcome on only those variables that you think would be predictive. Note that “predictive” is not the same as “causal”. Many of the explanatory variables were measured after the outcome, so they could not have caused the outcome. However, they still might be predictive.\nI’ll call this model the “judicious” model.\n\n# My own personal model\nmod_jud &lt;- lm(formula = pmw1 ~ hs_educ + race4 + smoke_preg2 + seasoncb + \n                worry06 + diffslp06,\n              data = a_train)\n\n\n\n102.0.3 Part (c)\nUse the training set to regress the outcome on all candidate variables. I’ll call this the “full” model.\n\nmod_full &lt;- lm(formula = pmw1 ~ .,\n               data = a_train)\n\n\n\n102.0.4 Part (d)\nFor this part of the problem, I’d like you to use backward selection. If you try to do this with the full model, R will protest once it removes a couple variables and realizes that it can include more rows for smaller models. This is because some of the rows are missing data, so they can’t be included in the full model, but can be included in any model that doesn’t use the variables for which they’re missing values.\nSo, regress the outcome on all possible explanatory variables in the training set after removing all rows with missing data. Then, run backward selection. I’ll call this the “backward” model.\nYou might want to use trace = 0 to prevent R from printing out all the intermediate models in the backward selection process.\n\nmod_back &lt;- step(object = lm(formula = pmw1 ~ .,\n                             data = a_train[complete.cases(a_train), ]),\n                 direction = \"backward\",\n                 trace = 0)\n\n\n\n102.0.5 Part (e)\nOrder the three models (full, judicious, and backward) from best to worst using the adjusted \\(R^2\\).\n\n# Adjusted R^2\nsummary(mod_jud)$adj.r.squared\n\n[1] 0.0979413\n\nsummary(mod_full)$adj.r.squared\n\n[1] 0.09026512\n\nsummary(mod_back)$adj.r.squared\n\n[1] 0.1410755\n\n\nThe best model is the backward model, the worst model is the full model, and the judicious model is in the middle.\nDo the same using the AIC.\n\n# AIC\nAIC(mod_jud)\n\n[1] 1886.667\n\nAIC(mod_full)\n\n[1] 1128.278\n\nAIC(mod_back)\n\n[1] 1101.955\n\n\nThis was a trick! We can’t compare these models using the AIC because they were fit on different data sets. We didn’t use the same rows in the data set for each because some rows were missing data.\n\n\n102.0.6 Part (f)\nUse predict to get predictions of the outcome for the test set. Then, find the root mean squared error for each model in the test set. Rank the models from best to worst using the RMSE.\n\n# Get predictions for test data\npred_full &lt;- predict(object = mod_full,\n                     newdata = a_test)\npred_jud &lt;- predict(object = mod_jud,\n                    newdata = a_test)\npred_back &lt;- predict(object = mod_back,\n                     newdata = a_test)\n\n# Get error\nsqrt(mean(x = (a_test$pmw1 - pred_jud)^2,\n          na.rm = TRUE))\n\n[1] 3.230685\n\nsqrt(mean(x = (a_test$pmw1 - pred_full)^2,\n          na.rm = TRUE))\n\n[1] 3.351013\n\nsqrt(mean(x = (a_test$pmw1 - pred_back)^2,\n          na.rm = TRUE))\n\n[1] 3.5205\n\n\nThe best model is the backward model, the worst model is the judicious model, and the full model is somewhere in between. Actually, the full model is pretty close to the backward model.\nPerhaps we’ve identified the utility of backward selection. When you have lots of candidate explanatory variables to choose from, and all you care about is prediction, backward selection might be a fast way to eliminate variables. Still, I’m not sure how it compares to other variable selection methods like LASSO, which is beyond the scope of this class.",
+    "text": "# Load packages\nlibrary(readxl)\n\nThis problem uses data from “Association between particulate air pollution exposure during pregnancy and postpartum maternal psychological functioning” (Sheffield et al., 2018). This is a direct link to the data. Download the data and put the file in the same folder as this Quarto document.\n\n# Load data\na &lt;- read_xls(\"pone.0195267.s001.xls\")\n\nNew names:\n• `` -&gt; `...1`\n\n# Remove the first column that R added for some unknown reason\na$...1 &lt;- NULL\n\nThe purpose of this problem is to demonstrate model selection when the goal is prediction. We will try to predict pmw1, which is the “particulate matter (PM2.5) weekly average from” week 1 of gestation. (I’m quoting the Data Dictionary in sheet 2 of the Excel file.) We’ll allow ourselves to use any variable in the data set from mat_age through lookfwd612. In other words, we’re excluding from consideration random_id and all the pmw variables. Just to make that more clear, I’m going to remove anything that’s not our outcome or an eligible explanatory variable.\n\na$randomid &lt;- NULL\nexclude &lt;- paste0(\"pmw\",\n                  2:40)\na &lt;- a[ ,!(colnames(a) %in% exclude)]\n\n\n102.0.1 Part (a)\nIf our goal is prediction, we should evaluate our model based on how well it predicts new data. So, we should randomly split our data into a training set and a test set. We can fit our models on the training set and test them on the test set.\nRandomly select 80% of the data set and store it as a training set. Store the remaining 20% as a test set.\n\nn &lt;- nrow(a)\nn_train &lt;- round(0.8 * n)\nid_train &lt;- sort(sample(x = n,\n                        size = n_train))\na_train &lt;- a[id_train, ]\na_test &lt;- a[!(1:n %in% id_train), ]\n\n\n\n102.0.2 Part (b)\nUse the training set to regress the outcome on only those variables that you think would be predictive. Note that “predictive” is not the same as “causal”. Many of the explanatory variables were measured after the outcome, so they could not have caused the outcome. However, they still might be predictive.\nI’ll call this model the “judicious” model.\n\n# My own personal model\nmod_jud &lt;- lm(formula = pmw1 ~ hs_educ + race4 + smoke_preg2 + seasoncb + \n                worry06 + diffslp06,\n              data = a_train)\n\n\n\n102.0.3 Part (c)\nUse the training set to regress the outcome on all candidate variables. I’ll call this the “full” model.\n\nmod_full &lt;- lm(formula = pmw1 ~ .,\n               data = a_train)\n\n\n\n102.0.4 Part (d)\nFor this part of the problem, I’d like you to use backward selection. If you try to do this with the full model, R will protest once it removes a couple variables and realizes that it can include more rows for smaller models. This is because some of the rows are missing data, so they can’t be included in the full model, but can be included in any model that doesn’t use the variables for which they’re missing values.\nSo, regress the outcome on all possible explanatory variables in the training set after removing all rows with missing data. Then, run backward selection. I’ll call this the “backward” model.\nYou might want to use trace = 0 to prevent R from printing out all the intermediate models in the backward selection process.\n\nmod_back &lt;- step(object = lm(formula = pmw1 ~ .,\n                             data = a_train[complete.cases(a_train), ]),\n                 direction = \"backward\",\n                 trace = 0)\n\n\n\n102.0.5 Part (e)\nOrder the three models (full, judicious, and backward) from best to worst using the adjusted \\(R^2\\).\n\n# Adjusted R^2\nsummary(mod_jud)$adj.r.squared\n\n[1] 0.1327092\n\nsummary(mod_full)$adj.r.squared\n\n[1] 0.1325285\n\nsummary(mod_back)$adj.r.squared\n\n[1] 0.1653305\n\n\nThe best model is the backward model, the worst model is the full model, and the judicious model is in the middle.\nDo the same using the AIC.\n\n# AIC\nAIC(mod_jud)\n\n[1] 1871.006\n\nAIC(mod_full)\n\n[1] 1160.464\n\nAIC(mod_back)\n\n[1] 1137.145\n\n\nThis was a trick! We can’t compare these models using the AIC because they were fit on different data sets. We didn’t use the same rows in the data set for each because some rows were missing data.\n\n\n102.0.6 Part (f)\nUse predict to get predictions of the outcome for the test set. Then, find the root mean squared error for each model in the test set. Rank the models from best to worst using the RMSE.\n\n# Get predictions for test data\npred_full &lt;- predict(object = mod_full,\n                     newdata = a_test)\npred_jud &lt;- predict(object = mod_jud,\n                    newdata = a_test)\npred_back &lt;- predict(object = mod_back,\n                     newdata = a_test)\n\n# Get error\nsqrt(mean(x = (a_test$pmw1 - pred_jud)^2,\n          na.rm = TRUE))\n\n[1] 3.163318\n\nsqrt(mean(x = (a_test$pmw1 - pred_full)^2,\n          na.rm = TRUE))\n\n[1] 3.506816\n\nsqrt(mean(x = (a_test$pmw1 - pred_back)^2,\n          na.rm = TRUE))\n\n[1] 3.291869\n\n\nThe best model is the backward model, the worst model is the judicious model, and the full model is somewhere in between. Actually, the full model is pretty close to the backward model.\nPerhaps we’ve identified the utility of backward selection. When you have lots of candidate explanatory variables to choose from, and all you care about is prediction, backward selection might be a fast way to eliminate variables. Still, I’m not sure how it compares to other variable selection methods like LASSO, which is beyond the scope of this class.",
     "crumbs": [
       "Appendix A: Problems with Coding",
       "<span class='chapter-number'>102</span>  <span class='chapter-title'>Model Selection (Solutions)</span>"
@@ -3916,7 +3926,7 @@
     "href": "B_past_quizzes/01_index.html",
     "title": "109  Introduction",
     "section": "",
-    "text": "This appendix contains past quizzes from when I’ve taught the course. I administer one quiz per week, for a total of fourteen quizzes per semester. The quizzes are paired, such that I use the highest score from quizzes 1 and 2, quizzes 3 and 4, quizzes 5 and 6, and so forth. This allows students to miss a quiz without me having to schedule a make-up. It also allows students a second opportunity to demonstrate mastery of the material if they made mistakes the first time. The material on the quizzes is cumulative throughout the semester, so the last two quizzes are effectively comprehensive final exams, except they’re worth the same as all the other quizzes, and if you don’t like your score on the first one, you can take the second one.\nIn general, the quizzes say this on the first page:\n\nThis quiz lasts 40 minutes.\nNo calculators are allowed.\nYou are not allowed to use notes, your computer, or any textbook.\nThere is no additional paper. Please use this cover sheet if you need more room.\nPlease ensure that your writing is legible. We cannot award credit for responses that we can’t read.\n\nI often re-use questions from previous quizzes within the same semester if a lot of students got them wrong.",
+    "text": "This appendix contains past quizzes from when I’ve taught the course. I administer one quiz per week, for a total of fourteen quizzes per semester. The quizzes are paired, such that I use the highest score from quizzes 1 and 2, the highest score from quizzes 3 and 4, the highest score from quizzes 5 and 6, and so forth. The lowest score in each pair is dropped. The material on the quizzes is cumulative throughout the semester. I often re-use questions from previous quizzes within the same semester if a lot of students got them wrong. For example, in 2026, performance on Quiz 7 was poor, so I re-used it in its entirety for Quiz 8. That’s why there’s no Quiz 8 for 2026 in this textbook; it was identical to Quiz 7.\nIn general, the quizzes say this on the first page:\n\nThis quiz lasts 40 minutes.\nNo calculators are allowed.\nYou are not allowed to use notes, your computer, or any textbook.\nThere is no additional paper. Please use this cover sheet if you need more room.\nPlease ensure that your writing is legible. We cannot award credit for responses that we can’t read.\n\nThere are several reasons that I do quizzes this way:\n\nUsing the highest score in each pair allows students to miss a quiz without me having to schedule a make-up.\nHaving lots of quizzes means each one is worth a smaller percentage of the student’s grade, lowering the stakes and (hopefully) the student’s anxiety levels.\nIf a student has a bad day on the day when a quiz is scheduled, it won’t necessarily tank their grade.\nIf a student hasn’t mastered a skill or concept by the time it gets tested on a quiz, they may have another opportunity to demonstrate their mastery. I say “may” because I don’t guarantee that certain skills or concepts will get tested more than once.\nI want to structure the class such that it forces students to use the “Six Strategies for Effective Learning” described at LearningScientists.org:\n\nSpaced practice: Since the quizzes are cumulative and held every week, students must study all the material throughout the entire semester. They can’t cram for a single exam.\nRetrieval practice: By forbidding the use of notes or devices, students must retrieve information from their own brains.\nElaboration: I try to ask questions on the quizzes that require the students to apply the material of the course to new situations and in new ways, rather than just having them regurgitate facts.\nInterleaving: Since the quizzes are cumulative, students must study all the material throughout the semester. It’s not advantageous for them to study one topic in a single block before each quiz.\nConcrete examples: I try to use real-world examples for the quizzes.\nDual coding: I often use figures and plots in addition to text and symbols.",
     "crumbs": [
       "Appendix B: Past Quizzes",
       "<span class='chapter-number'>109</span>  <span class='chapter-title'>Introduction</span>"
@@ -4800,6 +4810,1304 @@
     "crumbs": [
       "Appendix B: Past Quizzes",
       "<span class='chapter-number'>123</span>  <span class='chapter-title'>Fall 2025 Quiz 14</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_01.html",
+    "href": "B_past_quizzes/2026_quiz_01.html",
+    "title": "124  Fall 2026 Quiz 1",
+    "section": "",
+    "text": "124.1 Problem 1\nA pediatrician recruits a large sample of boys age 12 to 24 months. For each kid, she measures age in months and head circumference in inches. After regressing head circumference on age, she finds \\(\\hat{\\beta}_0 = 17\\) and \\(\\hat{\\beta}_1 = 1/12\\). For the following questions, assume all relevant assumptions are met.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>124</span>  <span class='chapter-title'>Fall 2026 Quiz 1</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_01.html#problem-1",
+    "href": "B_past_quizzes/2026_quiz_01.html#problem-1",
+    "title": "124  Fall 2026 Quiz 1",
+    "section": "",
+    "text": "124.1.1 Part (a)\n(2 points) What is the estimated mean head circumference for 18-month-old boys?\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\[\n\\begin{align*}\n\\hat{E}(Y_i|X_i = 18) &= \\hat{\\beta}_0 + \\hat{\\beta}_1 (18) \\\\\n&= 17 + \\frac{1}{12} (18) \\\\\n&= 17 + 1.5 \\\\\n&= 18.5\n\\end{align*}\n\\]\nThe unit is inches, but I didn’t take points off if people didn’t have units.\nI chose these numbers so they would be easy to manipulate without a calculator. So, I didn’t give full credit if someone stopped partway and didn’t write the final answer.\n\n\n\n\n\n124.1.2 Part (b)\n(2 points) What is the estimated mean difference in head circumference between 13-month-old boys and 16-month-old-boys?\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\[\n\\begin{align*}\n\\hat{E}(Y|X=16) - \\hat{E}(Y|X=13) &= \\hat{\\beta}_0 + \\hat{\\beta}_1 (16) - \\left(\\hat{\\beta}_0 + \\hat{\\beta}_1 (13)\\right) \\\\\n&= 3\\hat{\\beta}_1  \\\\\n&= \\frac{3}{12} \\\\\n&= \\frac{1}{4}\n\\end{align*}\n\\]\n\n\n\n\n\n124.1.3 Part (c)\n(2 points) What is the estimated mean head circumference for 18-year-old boys, according to this model?\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\[\n\\begin{align*}\n\\hat{E}(Y_i|X_i = 18\\times 12) &= \\hat{\\beta}_0 + \\hat{\\beta}_1 (18 \\times 12) \\\\\n&= 17 + \\frac{1}{12} (18 \\times 12) \\\\\n&= 17 + 18 \\\\\n&= 35\n\\end{align*}\n\\]",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>124</span>  <span class='chapter-title'>Fall 2026 Quiz 1</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_01.html#problem-2",
+    "href": "B_past_quizzes/2026_quiz_01.html#problem-2",
+    "title": "124  Fall 2026 Quiz 1",
+    "section": "124.2 Problem 2",
+    "text": "124.2 Problem 2\nThe same pediatrician recruits a second large sample of boys age 3 to 12 months. For each kid, she measures age in months and head circumference in inches. After regressing head circumference on \\(\\log_{10}(\\text{age})\\), she finds \\(\\hat{\\beta}_0 = 13.5\\) and \\(\\hat{\\beta}_1 = 4.2\\). In other words, \\(\\hat{E}(Y|X) = 13.5 + 4.2 \\log_{10}(X)\\). For the following questions, assume all relevant assumptions are met.\n\n124.2.1 Part (a)\n(2 points) What is the estimated mean head circumference for 1-month-old boys?\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\[\n\\begin{align*}\n\\hat{E}(Y|X=1) &= 13.5 + 4.2 \\log_{10}(1) \\\\\n&= 13.5 + 4.2 (0) \\\\\n&= 13.5\n\\end{align*}\n\\]\n\n\n\n\n\n124.2.2 Part (b)\n(2 points) What is the estimated mean difference in head circumference between 3-month-old boys and 30-month-old-boys, according to this model?\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\[\n\\begin{align*}\n\\hat{E}(Y|X=30) - \\hat{E}(Y|X=3) &= \\hat{\\beta}_0 + \\hat{\\beta}_1 \\log_{10}(30) - \\left(\\hat{\\beta}_0 + \\hat{\\beta}_1 \\log_{10}(3)\\right) \\\\\n&= \\hat{\\beta}_1 \\left(\\log_{10}(30) -   \\log_{10}(3) \\right) \\\\\n&= \\hat{\\beta}_1 \\log_{10}\\frac{30}{3} \\\\\n&= \\hat{\\beta}_1 \\log_{10}(10) \\\\\n&= \\hat{\\beta}_1 \\\\\n&= 4.2\n\\end{align*}\n\\]\n\n\n\n\n\n124.2.3 Part (c)\n(2 points) What is the population that you can generalize to from this sample?\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nBoys age 3 to 12 months. People may also have written that you can’t generalize beyond the population that this pediatrician serves in her office, or something like that, but I wanted, at a minimum, gender and age.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>124</span>  <span class='chapter-title'>Fall 2026 Quiz 1</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_01.html#problem-3",
+    "href": "B_past_quizzes/2026_quiz_01.html#problem-3",
+    "title": "124  Fall 2026 Quiz 1",
+    "section": "124.3 Problem 3",
+    "text": "124.3 Problem 3\nPlease label each of the following statements as true or false. You do not need to explain your answers. If you write T for true and F for false and we can’t distinguish between your T’s and your F’s, we can’t give you credit, so please write clearly. Each is worth 1 point.\n\n124.3.1 Part (a)\nWe use estimands to estimate estimators.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nEstimands are the things we want to estimate. Estimators are the things we use to estimate estimands.\n\n\n\n\n\n124.3.2 Part (b)\nIn general, estimands are parameters and estimators are statistics.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.\n\n\n\n\n\n124.3.3 Part (c)\nIf the linearity assumption of simple linear regression is violated, we cannot interpret the coefficients.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.\nIf the linearity assumption is not met, the coefficients are meaningless. They’re biased.\n\n\n\n\n\n124.3.4 Part (d)\nResiduals can only be positive.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nIf a point falls below the regression line, the residual will be negative.\n\n\n\n\n\n124.3.5 Part (e)\nIn general, the fitted value for an observation is equal to the observed value of the outcome for that observation.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nIf this were true, the residuals would all be zero.\n\n\n\n\n\n124.3.6 Part (f)\nA q-q plot can help us evaluate the linearity assumption of simple linear regression.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nYou can have non-normal residuals but still satisfy the linearity assumption.\nYou can also have normal residuals but not satisfy the linearity assumption. See the plots below.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n124.3.7 Part (g)\nThe term “ordinary least squares” arises from the fact that we minimize the sum of squared residuals to estimate the parameters of simple linear regression.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.\n\n\n\n\n\n124.3.8 Part (h)\nThe sample average is random and the expected value is fixed.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>124</span>  <span class='chapter-title'>Fall 2026 Quiz 1</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_02.html",
+    "href": "B_past_quizzes/2026_quiz_02.html",
+    "title": "125  Fall 2026 Quiz 2",
+    "section": "",
+    "text": "125.1 Problem 1\nManipulating logarithms is an important part of understanding logistic, Poisson, and Cox proportional hazards regression. Please solve the following problems. It will help to know that if \\(a \\ne 0\\) then \\[\na^{-1} = \\frac{1}{a} \\text{.}\n\\]",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>125</span>  <span class='chapter-title'>Fall 2026 Quiz 2</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_02.html#problem-1",
+    "href": "B_past_quizzes/2026_quiz_02.html#problem-1",
+    "title": "125  Fall 2026 Quiz 2",
+    "section": "",
+    "text": "125.1.1 Part (a)\n(2 points) What is \\(\\displaystyle \\log_{10} \\left(\\frac{1}{10}\\right)\\)?\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\[\n\\begin{align*}\n\\log_{10} \\left(\\frac{1}{10}\\right) &= \\log_{10} \\left(10^{-1}\\right) \\\\\n&= -1 \\\\\n\\end{align*}\n\\]\n\n\n\n\n\n125.1.2 Part (b)\n(5 points) What is \\(\\displaystyle \\log_{10} 40 - \\log_{10}4\\)?\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\[\n\\begin{align*}\n\\log_{10} 40 - \\log_{10}4 &= \\log_{10} 40 + \\log_{10}4^{-1} \\\\\n&= \\log_{10} (40 \\times 4^{-1} ) \\\\\n&= \\log_{10} \\left(\\frac{40}{4}\\right) \\\\\n&= \\log_{10} 10 \\\\\n&= 1\n\\end{align*}\n\\]",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>125</span>  <span class='chapter-title'>Fall 2026 Quiz 2</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_02.html#problem-2",
+    "href": "B_past_quizzes/2026_quiz_02.html#problem-2",
+    "title": "125  Fall 2026 Quiz 2",
+    "section": "125.2 Problem 2",
+    "text": "125.2 Problem 2\nSuppose \\(\\lambda_F\\) is the number of females per year diagnosed with osteoporosis at the clinic where you work, and \\(\\lambda_{M}\\) is the number of males per year diagnosed with osteoporosis at the clinic where you work. You find that \\[\n\\begin{align*}\n\\log \\lambda_F &= \\beta_0 + \\beta_1 \\\\\n\\log \\lambda_M &= \\beta_0 \\text{.}\n\\end{align*}\n\\]\n\n\n\n\n\n\nNote\n\n\n\nIn retrospect, I should’ve written this: “Suppose \\(\\lambda_F\\) is the expected number of females per year diagnosed with osteoporosis at the clinic where you work, and \\(\\lambda_{M}\\) is the expected number of males per year diagnosed with osteoporosis at the clinic where you work.”\n\n\n\n125.2.1 Part (a)\n(1 point) Write an expression in terms of \\(\\lambda_F\\) for the number of females diagnosed with osteoporosis at the clinic where you work over five years.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\(5\\lambda_F\\)\n\n\n\n\n\n125.2.2 Part (b)\n(1 point) Rewrite \\(\\beta_0 + \\beta_1 + \\log t\\) in terms of \\(\\lambda_F\\) and \\(t\\).\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\[\n\\begin{align*}\n\\beta_0 + \\beta_1 + \\log t &= \\log \\lambda_F + \\log t \\\\\n&= \\log (\\lambda_F t)\n\\end{align*}\n\\]\nNo points off for writing \\(\\log \\lambda_F + \\log t\\) and stopping there.\n\n\n\n\n\n125.2.3 Part (c)\n(2 points) Write an expression in terms of \\(\\beta_0\\) and \\(\\beta_1\\) for the log of the number of females diagnosed with osteoporosis at the clinic where you work over five years.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\[\n\\begin{align*}\n\\log (5\\lambda_F) &= \\beta_0 + \\beta_1 + \\log 5\n\\end{align*}\n\\]",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>125</span>  <span class='chapter-title'>Fall 2026 Quiz 2</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_02.html#problem-3",
+    "href": "B_past_quizzes/2026_quiz_02.html#problem-3",
+    "title": "125  Fall 2026 Quiz 2",
+    "section": "125.3 Problem 3",
+    "text": "125.3 Problem 3\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nAssume that each of the plots above was made from the residuals from a different simple linear regression analysis. For each of the plots, circle the statements that are true. More than one statement may be true.\n\n125.3.1 Part (a)\n(4 points) Circle the statements that are true based on the boxplot.\n\nThe distribution of the residuals is symmetric.\nThis plot is evidence for the linearity assumption.\nThis plot is evidence against the iid assumption.\nWe can conclude from this plot alone that the residuals are normally distributed.\n\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nOnly i is true.\n\n\n\n\n\n125.3.2 Part (b)\n(4 points) Circle the statements that are true based on the q-q plot.\n\nWe can conclude from this plot alone that the residuals are normally distributed.\nThis plot is evidence for the iid assumption.\nThis plot is evidence that the residuals are not normally distributed.\nWe can conclude from this plot alone that the residuals have constant variance.\n\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nOnly iii is true.\n\n\n\n\n\n125.3.3 Part (c)\n(4 points) Circle the statements that are true based on the scatterplot.\n\nThis plot is evidence for the linearity assumption.\nThis plot is evidence for the homoscedasticity assumption.\nThis plot is evidence that the residuals have constant variance.\nThis plot does not tell us whether the residuals are normally distributed or not.\n\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nAll statements are true.\n\n\n\n\n\n125.3.4 Part (d)\n(4 points) Circle the statements that are true based on the histogram.\n\nWe can conclude from this plot alone that the standard errors are correct.\nThis plot is evidence for the linearity assumption.\nThis plot will help us decide if we can trust the regression coefficient p-values.\nThe distribution of the residuals is symmetric.\n\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\niii and iv are true.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>125</span>  <span class='chapter-title'>Fall 2026 Quiz 2</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_03.html",
+    "href": "B_past_quizzes/2026_quiz_03.html",
+    "title": "126  Fall 2026 Quiz 3",
+    "section": "",
+    "text": "126.1 Problem 1\nYou are a statistician who has been called in to consult on a randomized controlled trial of a new drug for type 2 diabetes. The study has already been conducted; the investigators called you in after the trial ended to help with interpreting the results. (Note: Don’t ever do this. Always consult the statistician before collecting any data.) Participants in the study were randomly assigned to the new drug or metformin, an existing drug that lowers blood sugar. The researchers wanted to know if the new drug was no worse than metformin at reducing blood sugar. (This is called a non-inferiority trial.) They decided that if the mean decrease in blood sugar on the new drug is within 10 mg/dL of the mean decrease in blood sugar on metformin, the new drug is no worse than metformin.\nFor participants assigned to the new drug, the outcome variable is \\[\n\\text{blood sugar post treatment} - 10 - \\text{blood sugar pre treatment} \\text{.}\n\\] Just to be extra clear, I’ll write that in words: blood sugar post treatment minus ten minus blood sugar pre treatment. For participants assigned to metformin, the outcome variable is \\[\n\\text{blood sugar post treatment} - \\text{blood sugar pre treatment,}\n\\] i.e., blood sugar post treatment minus blood sugar pre treatment. Blood sugar is measured in mg/dL.\nThese are the results of regressing the outcome on new_drug, where new_drug = 1 for patients assigned to the new drug and new_drug = 0 for patients assigned to metformin.\nFor the questions below, assume all relevant assumptions are met.\n(2 points) Assuming both drugs are at least a little bit effective, should blood sugar post treatment \\(-\\) blood sugar pre treatment be positive or negative, on average? Justify your answer.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>126</span>  <span class='chapter-title'>Fall 2026 Quiz 3</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_03.html#problem-1",
+    "href": "B_past_quizzes/2026_quiz_03.html#problem-1",
+    "title": "126  Fall 2026 Quiz 3",
+    "section": "",
+    "text": "TipSolution\n\n\n\n\n\nBlood sugar post treatment \\(-\\) blood sugar pre treatment should be negative, on average. The treatment should lower blood sugar, so blood sugar post treatment should be less than blood sugar pre treatment, so the later measurement minus the first should be less than zero.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>126</span>  <span class='chapter-title'>Fall 2026 Quiz 3</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_03.html#problem-2",
+    "href": "B_past_quizzes/2026_quiz_03.html#problem-2",
+    "title": "126  Fall 2026 Quiz 3",
+    "section": "126.2 Problem 2",
+    "text": "126.2 Problem 2\n(2 points) By subtracting 10 mg/dL from blood sugar post treatment in the new drug group, are we making the new drug appear more or less effective? Justify your answer.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nWe’re making the new drug appear more effective. By subtracting 10, we’re making the blood sugar post treatment look even lower than it actually is, and the purpose of the drug is to lower blood sugar.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>126</span>  <span class='chapter-title'>Fall 2026 Quiz 3</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_03.html#problem-3",
+    "href": "B_past_quizzes/2026_quiz_03.html#problem-3",
+    "title": "126  Fall 2026 Quiz 3",
+    "section": "126.3 Problem 3",
+    "text": "126.3 Problem 3\n(5 points) Interpret \\(\\hat{\\beta}_0\\) in real-world terms. Your answer should include a numerical value to demonstrate you can find \\(\\hat{\\beta}_0\\) in the output.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nExample correct answers:\n\nThe estimated mean decrease in blood sugar among patients assigned to metformin is 49.8 mg/dL.\nThe estimated mean change in blood sugar among patients assigned to metformin is \\(-49.8\\) mg/dL.\n\nSuggested rubric:\n\n1 point for having “estimated”, “mean”, “average”, “expected”, etc. Just something demonstrating that you understand this is an average and/or an estimate.\n1 point for demonstrating that you understand this is a decrease or negative change.\n1 point for stating that the outcome is blood sugar.\n1 point for stating that this applies specifically to patients assigned to metformin. It’s fine if you said “control” or “control group” rather than metformin, but you don’t get this point if you said “placebo”.\n1 point for including a correct numerical value (49.8 or \\(-49.8\\)).\n\nNo points off if you don’t have the units.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>126</span>  <span class='chapter-title'>Fall 2026 Quiz 3</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_03.html#problem-4",
+    "href": "B_past_quizzes/2026_quiz_03.html#problem-4",
+    "title": "126  Fall 2026 Quiz 3",
+    "section": "126.4 Problem 4",
+    "text": "126.4 Problem 4\n(6 points) Choose one of the following values and interpret it in real-world terms. Please make it clear which value you’re interpreting. Please just pick one; if you interpret multiple, we will use the lowest-scoring interpretation.\n\n-52.1107. This is equal to -49.8343 - 2.2764.\n-42.1107. This is equal to -49.8343 - 2.2764 + 10.\n-62.1107. This is equal to -49.8343 - 2.2764 - 10.\n42.1107. This is equal to 49.8343 + 2.2764 - 10.\n\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nExample correct answers:\n\nThe estimated mean decrease in blood sugar among patients assigned to the new drug is 42.1107 mg/dL.\nThe estimated mean change in blood sugar among patients assigned to the new drug is -42.1107 mg/dL.\n\nSuggested rubric:\n\n1 point for having “estimated”, “mean”, “average”, “expected”, etc. Just something demonstrating that you understand this is an average and/or an estimate.\n1 point for demonstrating that you understand this is a decrease or negative change in blood sugar.\n1 point for stating that the outcome is blood sugar.\n1 point for stating that this applies specifically to patients assigned to the new drug. It’s fine if you said “treatment group”.\n1 point for incorporating the 10.\n1 point for incorporating the 10 in the correct direction.\n\nNo points off if you don’t have the units.\nIf the investigators had not subtracted 10 from the blood sugar post treatment in the new drug group, then -52.1107 = -49.8343 - 2.2764 would be the estimated mean change in blood sugar among patients assigned to the new drug. Since they subtracted 10 from the blood sugar post treatment in the new drug group, -52.1107 is too big of a change (in magnitude). We have to correct it by going back 10 units. (This is why I asked Questions 1 and 2: to get you to think about what subtracting 10 meant, and how to correct for it later.) So, the estimated mean change in blood sugar among patients assigned to the new drug is -42.1107 = -49.8343 - 2.2764 + 10 mg/dL.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>126</span>  <span class='chapter-title'>Fall 2026 Quiz 3</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_03.html#problem-5",
+    "href": "B_past_quizzes/2026_quiz_03.html#problem-5",
+    "title": "126  Fall 2026 Quiz 3",
+    "section": "126.5 Problem 5",
+    "text": "126.5 Problem 5\n(7 points) Write the null and alternative hypotheses for the row of the Coefficients table that starts with new_drug. (In other words, the hypotheses corresponding to the p-value of 0.0492 in the second row.) Please write these hypotheses in English words, in the context of the problem. Writing \\(H_0 : \\beta_1 = 0\\) and \\(H_1 : \\beta_1 \\ne 0\\) will get you zero points.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nThe null hypothesis is that the mean decrease in blood sugar among people taking the new drug is ten less than the mean decrease in blood sugar among people taking metformin. The alternative hypothesis is that the mean decrease in blood sugar among people taking the new drug is not ten less than the mean decrease in blood sugar among people taking metformin.\nSuggested rubric:\n\n1 point for saying mean, expected value, or something similar.\n1 point for not saying anything about estimates. Null and alternative hypotheses are always about population parameters, not sample statistics.\n1 point for incorporating the 10, even if the directionality is wrong.\n1 point for the correct directionality, i.e., that the magnitude of the mean decrease in the new drug group is less than the magnitude of the mean decrease in the metformin group.\n1 point for the stating that the outcome is blood sugar.\n1 point for correctly identifying that this is a two-sided test.\n1 point for alternative being the complement of the null.\n\nAs stated in “Challenges in the Design and Interpretation of Noninferiority Trials” shared by a student, “In a noninferiority trial, the null hypothesis states that the primary end point for the new treatment is worse than that of the active control by a prespecified margin” (p. 1358). That is consistent with the null hypothesis above. The “primary end point” is blood sugar, the “new treatment” is the new drug, “worse” is a smaller decrease, and the “prespecified margin” in the quiz example is 10 mg/dL.\nThe rest of the sentence from p. 1358 of the NEJM article is, “rejection of the null hypothesis at a prespecified level of statistical significance permits a conclusion of noninferiority.” That is not consistent with the alternative hypothesis above. The alternative hypothesis for this quiz example is two-sided, because R only does two-sided tests in the standard regression output. If the Estimate for new_drug were 2.2764 instead of -2.2764, we would’ve gotten the same p-value, but the estimated mean change in blood sugar among patients assigned to the new drug would’ve been -49.8343 + 2.2764 + 10 = -37.5579. This is over 12 mg/dL worse than in the metformin group, meaning the new drug was worse (inferior) to metformin.\nThis is why, as the student who shared the article said, “NI trials usually deal with one-sided tests.” For the example on this quiz, rejecting the null can mean two different things, depending on the sign of the new_drug coefficient. If we set up a one-sided test, we wouldn’t have this problem.\nBy the way, It’s worth saying explicitly that I didn’t write this quiz example so you could see a good way to conduct non-inferiority tests. I wrote this quiz example so you could see how we have to think through what we’re actually doing and if it’s helping us achieve our scientific objectives. Applying a model or statistical test without thinking it through can lead to problems.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>126</span>  <span class='chapter-title'>Fall 2026 Quiz 3</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_03.html#problem-6",
+    "href": "B_past_quizzes/2026_quiz_03.html#problem-6",
+    "title": "126  Fall 2026 Quiz 3",
+    "section": "126.6 Problem 6",
+    "text": "126.6 Problem 6\n(2 points) The researchers concluded that because the p-value associated with new_drug is less than 0.05, the new drug is worse than metformin. Are they correct? Justify your answer.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nAlthough the p-value is less than 0.05, the sign of the slope is negative, indicating that the difference between the two groups is less than 10. So they are not correct. The new drug is no worse than metformin, according to their criteria.\nSuggested rubric:\n\n1 point for saying no\n1 point for correct justification",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>126</span>  <span class='chapter-title'>Fall 2026 Quiz 3</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_04.html",
+    "href": "B_past_quizzes/2026_quiz_04.html",
+    "title": "127  Fall 2026 Quiz 4",
+    "section": "",
+    "text": "127.1 Problem 1\nYou have received a bunch of data from a collaborator studying sunscreen. The collaborator took \\(n\\) Petri dishes, each with yeast growing in it, and exposed them to UV radiation. Some of the dishes were treated with avobenzone, some were treated with zinc, and some were left untreated. Avobenzone is a “chemical” sunscreen, meaning it is absorbed by the skin. Zinc is a “physical” sunscreen, meaning it sits on top of the skin.\nDefine the following:\nSuppose you fit the following model: \\[\n\\begin{align*}\n&E\\left(\\texttt{surv}\\middle|\\texttt{befo},\\texttt{avob},\\texttt{zinc}\\right) \\\\\n&= \\beta_0 + \\beta_1 \\texttt{befo} + \\beta_2 \\texttt{avob} + \\beta_3 \\texttt{zinc} + \\beta_4 \\texttt{befo} \\times  \\texttt{avob} + \\beta_5 \\texttt{befo} \\times \\texttt{zinc} \\text{.}\n\\end{align*}\n\\]",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>127</span>  <span class='chapter-title'>Fall 2026 Quiz 4</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_04.html#problem-1",
+    "href": "B_past_quizzes/2026_quiz_04.html#problem-1",
+    "title": "127  Fall 2026 Quiz 4",
+    "section": "",
+    "text": "127.1.1 Part (a)\n(2 points) For any dish, what is \\(\\texttt{avob} \\times \\texttt{zinc}\\)? Justify your answer.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nIf \\(\\texttt{avob} = 1\\) then the dish was treated with avobenzone and not zinc, so \\(\\texttt{zinc} = 0\\) and \\(\\texttt{avob}  \\times \\texttt{zinc} = 0\\). If \\(\\texttt{zinc} = 1\\) then the dish was treated with zinc and not avobenzone, so \\(\\texttt{avob} = 0\\) and \\(\\texttt{avob}  \\times \\texttt{zinc} = 0\\). If \\(\\texttt{avob} =0\\) and \\(\\texttt{zinc} = 0\\) then \\(\\texttt{avob}  \\times \\texttt{zinc} = 0\\). In all cases, \\(\\texttt{avob} \\times  \\texttt{zinc} = 0\\).\nSuggested rubric:\n\n1 point for correct answer\n1 point for adequate justification\n\n\n\n\n\n\n127.1.2 Part (b)\n(5 points) Interpret \\(\\beta_1\\) in real-world terms.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nExample correct answers:\n\nThe expected increase in number of untreated yeast cells surviving radiation associated with a one-cell increase in untreated yeast cells alive before radiation.\nThe expected difference in the number of yeast cells surviving radiation between two populations of untreated yeast, one that started with \\(x + 1\\) yeast cells and one that started with \\(x\\) yeast cells.\n\nSuggested rubric:\n\n1 point for “expected”, “mean”, or “average”. You don’t get this point if you just say “estimated” because this isn’t an estimate, it’s a parameter.\n1 point for “increase”, “change”, or “difference”\n1 point for stating the outcome correctly\n1 point for stating that this is associated with a one-cell increase in starting yeast\n1 point for stating that this is untreated yeast. You don’t get this point if you just say “all else equal” or something like that.\n\n\n\n\n\n\n127.1.3 Part (c)\n(5 points) Interpret \\(\\beta_2 + \\beta_4 \\texttt{befo}\\) in real-world terms.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nThe expected difference in surviving yeast cells between dishes that were treated with avobenzone and dishes that were untreated, where both groups started with befo cells.\nSuggested rubric:\n\n1 point for “expected”, “mean”, or “average”. You don’t get this point if you just say “estimated” because this isn’t an estimate, it’s a parameter.\n1 point for “increase”, “change”, or “difference”\n1 point for stating the outcome correctly\n1 point for stating that this is comparing avobenzone to untreated\n1 point for stating that the starting number of yeast is befo\n\n\n\n\n\n\n127.1.4 Part (d)\n(5 points) Interpret \\(\\beta_3\\) in real-world terms.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nThe expected difference in surviving yeast cells between dishes that were treated with zinc and dishes that were untreated, where both groups started with 0 cells.\nSuggested rubric:\n\n1 point for “expected”, “mean”, or “average”. You don’t get this point if you just say “estimated” because this isn’t an estimate, it’s a parameter.\n1 point for “increase”, “change”, or “difference”\n1 point for stating the outcome correctly\n1 point for stating that this is comparing avobenzone to untreated\n1 point for stating that the starting number of yeast is 0\n\n\n\n\n\n\n127.1.5 Part (e)\n(2 points) If you had to bet, would you bet the p-value on zinc would be large or small? Justify your answer.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nIf you start with zero cells, you should end with zero cells, regardless of treatment. So, \\(\\beta_3\\) should be zero. I would bet the p-value on zinc would be large so we would fail to reject the null.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>127</span>  <span class='chapter-title'>Fall 2026 Quiz 4</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_04.html#problem-2",
+    "href": "B_past_quizzes/2026_quiz_04.html#problem-2",
+    "title": "127  Fall 2026 Quiz 4",
+    "section": "127.2 Problem 2",
+    "text": "127.2 Problem 2\nSuppose you fit the following model: \\[\n\\begin{align*}\n&E\\left(\\texttt{surv}\\middle|\\texttt{befo},\\texttt{avob},\\texttt{zinc}\\right) \\\\\n&= \\beta_0 + \\beta_1 (\\texttt{befo} - 10^6) + \\beta_2 \\texttt{avob} + \\beta_3 \\texttt{zinc} \\\\\n&\\qquad + \\beta_4 (\\texttt{befo} - 10^6) \\times  \\texttt{avob} + \\beta_5 (\\texttt{befo} - 10^6) \\times \\texttt{zinc} \\text{.}\n\\end{align*}\n\\]\n\n127.2.1 Part (a)\n(4 points) Interpret \\(\\beta_0\\) in real-world terms.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nThe expected number of surviving yeast in an untreated dish that started with \\(10^6\\) yeast.\nSuggested rubric:\n\n1 point for “expected”, “mean”, or “average”. You don’t get this point if you just say “estimated” because this isn’t an estimate, it’s a parameter.\n1 point for stating the outcome correctly\n1 point for stating that the yeast are untreated\n1 point for stating that the starting number of yeast is \\(10^6\\)\n\n\n\n\n\n\n127.2.2 Part (b)\n(5 points) Interpret \\(\\beta_1\\) in real-world terms.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nExample correct answers:\n\nThe expected increase in number of untreated yeast cells surviving radiation associated with a one-cell increase in untreated yeast cells alive before radiation.\nThe expected difference in the number of yeast cells surviving radiation between two populations of untreated yeast, one that started with \\(x + 1\\) yeast cells and one that started with \\(x\\) yeast cells.\n\nSuggested rubric:\n\n1 point for “expected”, “mean”, or “average”. You don’t get this point if you just say “estimated” because this isn’t an estimate, it’s a parameter.\n1 point for “increase”, “change”, or “difference”\n1 point for stating the outcome correctly\n1 point for stating that this is associated with a one-cell increase in starting yeast\n1 point for stating that this is untreated yeast. You don’t get this point if you just say “all else equal” or something like that.\n\n\n\n\n\n\n127.2.3 Part (c)\n(1 point) If \\(\\texttt{befo} - 10^6 = x\\), what is befo?\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\[\n\\begin{align*}\n\\texttt{befo} - 10^6 &= x \\\\\n\\texttt{befo} &= x + 10^6 \\\\\n\\end{align*}\n\\]\n\n\n\n\n\n127.2.4 Part (d)\n(5 points) Interpret \\(\\beta_2 + \\beta_4 x\\) in real-world terms.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nThe expected difference in surviving yeast cells between dishes that were treated with avobenzone and dishes that were untreated, where both groups started with \\(x + 10^6\\) cells.\nSuggested rubric:\n\n1 point for “expected”, “mean”, or “average”. You don’t get this point if you just say “estimated” because this isn’t an estimate, it’s a parameter.\n1 point for “increase”, “change”, or “difference”\n1 point for stating the outcome correctly\n1 point for stating that this is comparing avobenzone to untreated\n1 point for stating that the starting number of yeast is \\(x+10^6\\)",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>127</span>  <span class='chapter-title'>Fall 2026 Quiz 4</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_05.html",
+    "href": "B_past_quizzes/2026_quiz_05.html",
+    "title": "128  Fall 2026 Quiz 5",
+    "section": "",
+    "text": "128.1 Problem 1\nThis question is based on the study “Association between Traffic Air Pollution and Reduced Forced Vital Capacity: A Study Using Personal Monitors for Outdoor Workers” (Santos et al., 2016). These are the variable definitions:\nHere are three models fit on the data:\nNo observation is missing any values for any of the variables above. Assume any necessary assumptions of linear regression are met.\nPlease label each of the following statements as true or false. You do not need to explain your answers. If you write T for true and F for false and we can’t distinguish between your T’s and your F’s, we can’t give you credit, so please write clearly. Each is worth 1 point.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>128</span>  <span class='chapter-title'>Fall 2026 Quiz 5</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_05.html#problem-1",
+    "href": "B_past_quizzes/2026_quiz_05.html#problem-1",
+    "title": "128  Fall 2026 Quiz 5",
+    "section": "",
+    "text": "FVCmeas is “Forced vital capacity in liters”.\nETS is “Environmental tobacco smoke: 0=No; 1=Yes”.\nOccupation is “Occupation of the participant: Forest rangers, Taxi controllers or Taxi drivers”.\nTime in job is “Time that the participant works at that occupation” (in years).\nWork shift is “Number of hours worked per day” (in hours).\n\n\nmod_01 &lt;- lm(formula = FVCmeas ~ ETS + Occupation + `Time in job` + `Work shift`,\n             data = d)\nmod_02 &lt;- lm(formula = FVCmeas ~ ETS + Occupation + `Time in job`,\n             data = d)\nmod_03 &lt;- lm(formula = FVCmeas ~ ETS + Occupation + `Work shift`,\n             data = d)\n\n\n\n128.1.1 Part (a)\nWe could use a likelihood ratio test to compare mod_01 and mod_02.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.\nThese models are nested because mod_01 uses all of the explanatory variables that mod_02 does.\n\n\n\n\n\n128.1.2 Part (b)\nWe could use a likelihood ratio test to compare mod_01 and mod_03.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.\nThese models are nested because mod_01 uses all of the explanatory variables that mod_03 does.\n\n\n\n\n\n128.1.3 Part (c)\nWe could use a likelihood ratio test to compare mod_02 and mod_03.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nThese models are not nested. Neither of them contains all the same explanatory variables as the other.\n\n\n\n\n\n128.1.4 Part (d)\nWe could use the AIC to compare mod_01 and mod_02.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.\nModels don’t need to be nested to use the AIC for comparison.\n\n\n\n\n\n128.1.5 Part (e)\nWe could use the AIC to compare mod_01 and mod_03.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.\nModels don’t need to be nested to use the AIC for comparison.\n\n\n\n\n\n128.1.6 Part (f)\nWe could use the AIC to compare mod_02 and mod_03.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.\nModels don’t need to be nested to use the AIC for comparison.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>128</span>  <span class='chapter-title'>Fall 2026 Quiz 5</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_05.html#problem-2",
+    "href": "B_past_quizzes/2026_quiz_05.html#problem-2",
+    "title": "128  Fall 2026 Quiz 5",
+    "section": "128.2 Problem 2",
+    "text": "128.2 Problem 2\nRecall the study “Prediction of High Nodal Burden in Patients With Sentinel Node–Positive Luminal ERBB2-Negative Breast Cancer” (Skarping et al., 2024) from Activity 3. As a reminder, this study focused on patients with a specific type of breast cancer. The goal was to predict “high nodal burden,” or at least four axillary lymph nodes with metastasis from the original cancer.\nThe authors used two dummy variables to code the single ordinal variable “Nottingham histological grade.” Nottingham histological grade has three levels: 1, 2, and 3. The dummy coding is in the table below.\n\n\n\nGrade Level for \\(i\\)th Participant\n\\(X_{i1}\\)\n\\(X_{i2}\\)\n\n\n\n\n1\n0\n0\n\n\n2\n1\n0\n\n\n3\n1\n1\n\n\n\nSuppose we fit a logistic regression with the following model, where \\(X_{i1}\\) and \\(X_{i2}\\) are defined in the table above: \\[\n\\log \\frac{P(Y_i = 1|X_{i1},X_{i2})}{P(Y_i = 0|X_{i1},X_{i2})} = \\beta_0 + \\beta_1 X_{i1} + \\beta_2 X_{i2} \\text{.}\n\\] \\(Y_i = 1\\) if the \\(i\\)th participant has high nodal burden and \\(Y_i = 0\\) otherwise.\n\n128.2.1 Part (a)\n(3 points) Interpret \\(\\exp(\\beta_0)\\) in real world terms.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\(\\exp(\\beta_0)\\) is the odds of high nodal burden for someone with grade level 1.\nSuggested rubric:\n\n1 point for odds. “Probability”, “risk”, and “chance” are only acceptable if you justify it by saying the probability is small.\n1 point for outcome (high nodal burden)\n1 point for grade level 1\n\n\n\n\n\n\n128.2.2 Part (b)\n(2 points) Interpret \\(\\exp(\\beta_1)\\) in real world terms.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\(\\exp(\\beta_1)\\) is the ratio of the odds of high nodal burden for someone with grade level 2 to someone with grade level 1.\nSuggested rubric:\n\n1 point for odds ratio OR for mentioning a multiplicative change in odds\n1 point for correct comparison (2 to 1). You also get this point if you say this odds ratio compares level 2 to whichever level you answered for part (a), even if part (a) was wrong. That way, you don’t lose points twice for getting part (a) wrong.\n\nIn order for \\(X_{i1}\\) to increase by one unit while \\(X_{i2}\\) remains constant, we must be comparing grade level 2 to grade level 1.\n\n\n\n\n\n128.2.3 Part (c)\n(2 points) Interpret \\(\\exp(\\beta_2)\\) in real world terms.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\(\\exp(\\beta_2)\\) is the ratio of the odds of high nodal burden for someone with grade level 3 to someone with grade level 2.\nSuggested rubric:\n\n1 point for odds ratio OR for mentioning a multiplicative change in odds\n1 point for correct comparison (3 to 2)\n\nIn order for \\(X_{i2}\\) to increase by one unit while \\(X_{i1}\\) remains constant, we must be comparing grade level 3 to grade level 2.\n\n\n\n\n\n128.2.4 Part (d)\n(4 points) Write an expression for the odds of high nodal burden among people with grade level 3. Your answer should be in terms of \\(\\beta_0\\), \\(\\beta_1\\), and/or \\(\\beta_2\\). The symbols \\(Y_i\\), \\(X_{i1}\\), and \\(X_{i2}\\) should not appear in your answer (though you can use them as part of your work in finding the answer).\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\[\n\\begin{align*}\n\\frac{P(Y_i = 1|X_{i1} = 1,X_{i2} = 1)}{P(Y_i = 0|X_{i1} = 1,X_{i2} =  1)} &= \\exp\\left(\\beta_0 + \\beta_1 (1) + \\beta_2 (1)\\right) \\\\\n&= \\exp\\left(\\beta_0 + \\beta_1  + \\beta_2 \\right) \\\\\n\\end{align*}\n\\]\nSuggested rubric:\n\n1 point for using correctly exponentiating\n1 point for each correct \\(\\beta_j\\)\n\n\n\n\n\n\n128.2.5 Part (e)\n(4 points) Write an expression for the ratio of the odds of high nodal burden for someone with grade level 3 to someone with grade level 1. Your answer should be in terms of \\(\\beta_0\\), \\(\\beta_1\\), and/or \\(\\beta_2\\). The symbols \\(Y_i\\), \\(X_{i1}\\), and \\(X_{i2}\\) should not appear in your answer (though you can use them as part of your work in finding the answer).\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\[\n\\begin{align*}\n\\frac{\\frac{P(Y_i = 1|X_{i1} = 1,X_{i2} = 1)}{P(Y_i = 0|X_{i1} = 1,X_{i2} =  1)}}{\\frac{P(Y_i = 1|X_{i1} = 0,X_{i2} = 0)}{P(Y_i = 0|X_{i1} = 0,X_{i2} =  0)}} &= \\frac{\\exp\\left(\\beta_0 + \\beta_1  + \\beta_2 \\right)}{\\exp\\left(\\beta_0  \\right)} \\\\\n&= \\exp(\\beta_1 + \\beta_2) \\text{.}\n\\end{align*}\n\\]\nSuggested rubric:\n\n1 point for using correctly exponentiating\n1 point for each correct \\(\\beta_j\\), i.e., 1 point for having \\(\\beta_1\\), 1 point for having \\(\\beta_2\\), and 1 point for not having \\(\\beta_0\\). You also get these points if your answer to this question is your answer to part (d) divided by your answer to part (a), even if either or both of those answers are wrong. This way, you don’t lose points twice.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>128</span>  <span class='chapter-title'>Fall 2026 Quiz 5</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html",
+    "href": "B_past_quizzes/2026_quiz_06.html",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "",
+    "text": "129.1 Problem 1\nPlease identify each of the following statements as true or false. You do not need to explain your answers. Each is worth one point.\nIn a calibration plot, we want the points to fall on the reference line.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-1",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-1",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "",
+    "text": "TipSolution\n\n\n\n\n\nTrue.\nThis means that the fitted values are approximately equal to the observed probabilities.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-2",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-2",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "129.2 Problem 2",
+    "text": "129.2 Problem 2\nIn an ROC curve, we want the points to fall on the reference line.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nThat would mean that the model is no better than a coin flip at discriminating between observed 0s and observed 1s.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-3",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-3",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "129.3 Problem 3",
+    "text": "129.3 Problem 3\nThe coefficients in logistic regression are estimated by minimizing the sum of squared residuals.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nThe coefficients in logistic regression are estimated by maximizing the likelihood.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-4",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-4",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "129.4 Problem 4",
+    "text": "129.4 Problem 4\nWe should not use the AIC to compare two models that were fit on different data sets.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-5",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-5",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "129.5 Problem 5",
+    "text": "129.5 Problem 5\nWe should not use the likelihood ratio test (LRT) to compare two models that were fit on different data sets.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-6",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-6",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "129.6 Problem 6",
+    "text": "129.6 Problem 6\nIf \\(\\beta_0\\) is the intercept in a logistic regression model, then \\(\\exp(\\beta_0)\\) is a mean difference.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nIf \\(\\beta_0\\) is the intercept in a logistic regression model, then \\(\\exp(\\beta_0)\\) is an odds.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-7",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-7",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "129.7 Problem 7",
+    "text": "129.7 Problem 7\nIf \\(\\beta_0\\) is the intercept in a logistic regression model, then \\(\\exp(\\beta_0)\\) is an odds ratio.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nIf \\(\\beta_0\\) is the intercept in a logistic regression model, then \\(\\exp(\\beta_0)\\) is an odds.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-8",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-8",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "129.8 Problem 8",
+    "text": "129.8 Problem 8\n\\(R^2\\) is often interpreted as the proportion of variance explained by the model.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-9",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-9",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "129.9 Problem 9",
+    "text": "129.9 Problem 9\nIf \\(R^2\\) is big, the p-value for our coefficient of interest must be small.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nYou could achieve a large \\(R^2\\) by including many, many variables in the model, even if no single variable has a statistically significant relationship with the outcome.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-10",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-10",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "129.10 Problem 10",
+    "text": "129.10 Problem 10\nSelecting variables for a model is not just a statistical technique; domain knowledge can be very important.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-11",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-11",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "129.11 Problem 11",
+    "text": "129.11 Problem 11\nIf you use linear regression with a binary outcome, the default standard errors will be incorrect.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.\nWith a binary outcome, the assumption of homoscedasticity will be violated, making the default standard errors incorrect.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-12",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-12",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "129.12 Problem 12",
+    "text": "129.12 Problem 12\nIn linear regression, we assume the explanatory variables are independent of each other.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nWe assume the observations (typically the rows in the data set) are independent of each other. We don’t assume the explanatory variables (typically the columns) are independent of each other.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-13",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-13",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "129.13 Problem 13",
+    "text": "129.13 Problem 13\nIn logistic regression, we assume the explanatory variables are independent of each other.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nWe assume the observations (typically the rows in the data set) are independent of each other.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-14",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-14",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "129.14 Problem 14",
+    "text": "129.14 Problem 14\nThe likelihood ratio test (LRT) cannot be used to compare non-nested models.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.\nIf you want to use the LRT, you have to have nested models.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-15",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-15",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "129.15 Problem 15",
+    "text": "129.15 Problem 15\nThe AIC cannot be used to compare non-nested models.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nThe AIC can be used to compare non-nested models.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-16",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-16",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "129.16 Problem 16",
+    "text": "129.16 Problem 16\nLogistic regression is an appropriate analysis if the outcome variable is height of human beings in inches.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nLogistic regression is for a binary outcome.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-17",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-17",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "129.17 Problem 17",
+    "text": "129.17 Problem 17\nWe should always compute sensitivity and specificity when evaluating the performance of a linear regression model.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nSensitivity and specificity are appropriate for binary classification, like logistic regression.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-18",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-18",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "129.18 Problem 18",
+    "text": "129.18 Problem 18\nWe should always compute sensitivity, but not specificity, when evaluating the performance of a linear regression model.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nSensitivity and specificity are appropriate for binary classification, like logistic regression.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-19",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-19",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "129.19 Problem 19",
+    "text": "129.19 Problem 19\nThe coefficient values that R outputs are parameters.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-20",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-20",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "129.20 Problem 20",
+    "text": "129.20 Problem 20\nThe coefficient values that R outputs are estimates.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-21",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-21",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "129.21 Problem 21",
+    "text": "129.21 Problem 21\nArea under the ROC curve (AUC) can be interpreted as the probability that a randomly-selected observation with an outcome of 1 will have a higher fitted value than a randomly-selected observation with an outcome of 0.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-22",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-22",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "129.22 Problem 22",
+    "text": "129.22 Problem 22\nA low p-value on an interaction term in linear regression is evidence for moderation.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.\nInteraction is how we model moderation in regression.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_06.html#problem-23",
+    "href": "B_past_quizzes/2026_quiz_06.html#problem-23",
+    "title": "129  Fall 2026 Quiz 6",
+    "section": "129.23 Problem 23",
+    "text": "129.23 Problem 23\nA low p-value on an interaction term in logistic regression is evidence for moderation.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.\nInteraction is how we model moderation in regression, even logistic regression.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>129</span>  <span class='chapter-title'>Fall 2026 Quiz 6</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_07.html",
+    "href": "B_past_quizzes/2026_quiz_07.html",
+    "title": "130  Fall 2026 Quiz 7",
+    "section": "",
+    "text": "130.1 Problem 1\nThis example is based on a recent article from the American Journal of Epidemiology, titled “Early-life and adulthood eviction and risk of depressive symptoms in Black reproductive-aged women: Social Epidemiology to Combat Unjust Residential Evictions (SECURE) study”. I have simplified the design and omitted some details to try to make the example more clear.\nThe participants in the study were Black women between the ages of 18 and 45. The authors used Poisson regression with a single explanatory variable. The outcome was binary, with a participant scoring a 1 if she had depression and a 0 if she did not have depression. The lone explanatory variable was called “Court-ordered eviction, ever.” This was a 1 for any participant who had ever received a court-ordered eviction and a 0 for any participant who had never received a court-ordered eviction.\nYou may know of other versions of Poisson regression used with binary data, but for the rest of this quiz, assume that the model considered is the standard Poisson regression approach discussed in class.\n(6 points) For each assumption of Poisson regression, state whether it is automatically violated when the outcome is binary, and justify your answers. Full points will be awarded if you demonstrate that you understand what the assumptions are and provide reasonable justifications for your answers.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>130</span>  <span class='chapter-title'>Fall 2026 Quiz 7</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_07.html#problem-1",
+    "href": "B_past_quizzes/2026_quiz_07.html#problem-1",
+    "title": "130  Fall 2026 Quiz 7",
+    "section": "",
+    "text": "TipSolution\n\n\n\n\n\nSuggested rubric for each of the three assumptions:\n\n1 point for demonstrating understanding of what the assumption actually is\n1 point for a reasonable justification\n\nExample correct answers:\n\nDistribution assumption\n\nThe assumption that the outcome is Poisson, conditional on the covariates, is violated because the Poisson distribution has support \\(\\{0,1,2,3,\\dotsc\\}\\), but this outcome only has support \\(\\{0,1\\}\\).\nThe assumption that \\(Y_i|X_{i1},\\dotsc,X_{ip}\\sim\\text{Poisson}(\\mu_i)\\) is not necessarily violated because with a very low mean, it would be unlikely to see many counts above 1 anyway.\nThe assumption that \\(Y_i|X_{i1},\\dotsc,X_{ip}\\sim\\text{Poisson}(\\mu_i)\\) is violated because the Poisson distribution has variance \\(\\mu_i\\) and the Bernoulli distribution has variance \\(\\mu_i (1 - \\mu_i)\\).\n\nLink function assumption\n\nThe assumption that \\(\\log \\mu_i = \\beta_0 + \\beta_1 X_{i1} + \\cdots + \\beta_p X_{ip}\\) is not necessarily violated with a binary outcome. The log of the mean, which with a binary outcome is a probability, could be a linear function of the covariates.\n\nIndependence assumption\n\nThe assumption that the observations are independent is not violated just because the outcome is binary. Independence of the observations is unrelated to the distribution of the outcome.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>130</span>  <span class='chapter-title'>Fall 2026 Quiz 7</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_07.html#problem-2",
+    "href": "B_past_quizzes/2026_quiz_07.html#problem-2",
+    "title": "130  Fall 2026 Quiz 7",
+    "section": "130.2 Problem 2",
+    "text": "130.2 Problem 2\n(2 points) What should the offset be for this model? Justify your answer.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nEither there’s no offset or the offset is \\(\\log 1 = 0\\). This is because each participant is a single person; the authors were effectively modeling the expected count of depression person.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>130</span>  <span class='chapter-title'>Fall 2026 Quiz 7</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_07.html#problem-3",
+    "href": "B_past_quizzes/2026_quiz_07.html#problem-3",
+    "title": "130  Fall 2026 Quiz 7",
+    "section": "130.3 Problem 3",
+    "text": "130.3 Problem 3\n(2 points) Would you expect overdispersion, underdispersion, or neither? Justify your answer. Hint: If \\(Y\\sim\\text{Bernoulli}(p)\\) then \\(E(Y) = p\\) and \\(Var(Y) = p(1-p)\\).\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nWith quasi-Poisson regression, \\(Var(Y) = \\phi E(Y)\\), and \\(\\phi &lt; 1\\) indicates underdispersion. With a binary outcome, \\(Var(Y) = E(Y) (1 - E(Y))\\). So, effectively, \\(\\phi = 1 - E(Y) &lt; 1\\), and there’s underdispersion.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>130</span>  <span class='chapter-title'>Fall 2026 Quiz 7</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_07.html#problem-4",
+    "href": "B_past_quizzes/2026_quiz_07.html#problem-4",
+    "title": "130  Fall 2026 Quiz 7",
+    "section": "130.4 Problem 4",
+    "text": "130.4 Problem 4\n(4 points) For this simple Poisson regression model, the exponentiated coefficient for “Court-ordered eviction, ever” was 1.21. In symbols, \\(\\exp\\left(\\hat{\\beta}_1\\right) = 1.21\\). Interpret this value in the context of the study.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nExample correct answers:\n\nThe risk of depression was 21% higher among women who had ever experienced a court-ordered eviction than among women who had never experienced a court-ordered eviction.\nThe rate of depression among women who had ever experienced a court-ordered eviction was 1.21 times the rate of depression among women who had never experienced a court-ordered eviction.\n\nSuggested rubric:\n\n1 point for “risk”, “chance”, “probability”, “frequency” or “rate”. “Mean” or “expected value” on its own is not good enough because in the context of this study, the expected value of the outcome is a probability. “Odds” is also incorrect.\n1 point for stating outcome is depression\n1 point for 21% higher or 1.21 times. You don’t get this point for non-specific language like “associated with an increase of 1.21”. You need to demonstrate understanding that it’s multiplicative.\n1 point for correct comparison",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>130</span>  <span class='chapter-title'>Fall 2026 Quiz 7</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_07.html#problem-5",
+    "href": "B_past_quizzes/2026_quiz_07.html#problem-5",
+    "title": "130  Fall 2026 Quiz 7",
+    "section": "130.5 Problem 5",
+    "text": "130.5 Problem 5\n(1 point) If the authors had used quasi-Poisson regression instead of Poisson regression, what value would they have gotten for \\(\\exp\\left(\\hat{\\beta}_1\\right)\\)?\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n1.21",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>130</span>  <span class='chapter-title'>Fall 2026 Quiz 7</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_07.html#problem-6",
+    "href": "B_past_quizzes/2026_quiz_07.html#problem-6",
+    "title": "130  Fall 2026 Quiz 7",
+    "section": "130.6 Problem 6",
+    "text": "130.6 Problem 6\n(3 points) If the authors had used logistic regression instead of Poisson regression, they would’ve observed \\(\\exp\\left(\\hat{\\beta}_1\\right) = 1.54\\). Interpret this value in the context of the study.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nThe odds of depression among women who had ever been evicted were 1.54 times the odds of depression among women who had never been evicted.\nSuggested rubric:\n\n1 point for odds\n1 point for 0.54 times or something similar\n1 point for correct comparison",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>130</span>  <span class='chapter-title'>Fall 2026 Quiz 7</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_07.html#problem-7",
+    "href": "B_past_quizzes/2026_quiz_07.html#problem-7",
+    "title": "130  Fall 2026 Quiz 7",
+    "section": "130.7 Problem 7",
+    "text": "130.7 Problem 7\n(2 points) Explain the discrepancy between the result for Poisson regression and the result for logistic regression. In other words, why are the coefficient estimates different? Use this fact in your answer: Overall, 54.3% of the participants in the study had depression.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nPoisson regression is essentially estimating a risk ratio, whereas logistic regression is estimating an odds ratio. With such a high risk of depression, the risk is not similar to the odds. Risk and odds are only similar when risk is low.\nSuggested rubric:\n\n1 point for correct explanation that doesn’t use the high rate of depression in the answer\n2 points for correct explanation that correctly uses the high rate of depression in the answer",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>130</span>  <span class='chapter-title'>Fall 2026 Quiz 7</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_07.html#problem-8",
+    "href": "B_past_quizzes/2026_quiz_07.html#problem-8",
+    "title": "130  Fall 2026 Quiz 7",
+    "section": "130.8 Problem 8",
+    "text": "130.8 Problem 8\n(3 points) If the authors had used linear regression instead of Poisson regression, they would’ve observed \\(\\hat{\\beta}_1 = 0.11\\). Interpret this value in the context of the study.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nThe estimated risk of depression among women who had ever been evicted was 11 percentage points higher than the risk of depression among women who had never been evicted.\nSuggested rubric:\n\n1 point for risk/chance/probability\n1 point for demonstrating knowledge that it’s a difference, not a multiplication\n1 point for correct comparison groups",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>130</span>  <span class='chapter-title'>Fall 2026 Quiz 7</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_09.html",
+    "href": "B_past_quizzes/2026_quiz_09.html",
+    "title": "131  Fall 2026 Quiz 9",
+    "section": "",
+    "text": "131.1 Problem 1\nThis quiz is based on the recent paper “The interaction between income and mental health conditions for subsequent physical health conditions: A nationwide Danish cohort study from 2000 to 2021”, published in The Lancet Public Health. I have simplified their analysis for the purpose of this quiz.\nThese are the variables:\nThe authors used the following model in Poisson regression: \\[\n\\begin{align*}\n&\\log E\\left(\\texttt{PHC}\\middle|\\texttt{MHC},\\texttt{IC\\_1},\\texttt{IC\\_2},\\texttt{IC\\_4},\\texttt{IC\\_5},\\texttt{male},\\texttt{birth\\_year\\_1980},\\texttt{person\\_years}\\right) \\\\\n&= \\beta_0 + \\beta_1 \\texttt{MHC} + \\beta_2 \\texttt{IC\\_1} + \\beta_3 \\texttt{IC\\_2} + \\beta_4 \\texttt{IC\\_4} + \\beta_5\\texttt{IC\\_5} + \\beta_6 \\texttt{male} + \\beta_7 \\texttt{birth\\_year\\_1980} \\\\\n&\\qquad + \\beta_8 \\texttt{MHC} \\times \\texttt{IC\\_1} + \\beta_9 \\texttt{MHC} \\times \\texttt{IC\\_2} + \\beta_{10} \\texttt{MHC} \\times \\texttt{IC\\_4} + \\beta_{11} \\texttt{MHC} \\times \\texttt{IC\\_5} \\\\\n&\\qquad + \\log \\texttt{person\\_years}\n\\end{align*}\n\\]\n(7 points) Interpret \\(\\exp(\\beta_0)\\) in real-world terms.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>131</span>  <span class='chapter-title'>Fall 2026 Quiz 9</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_09.html#problem-1",
+    "href": "B_past_quizzes/2026_quiz_09.html#problem-1",
+    "title": "131  Fall 2026 Quiz 9",
+    "section": "",
+    "text": "TipSolution\n\n\n\n\n\nThe expected number of physical health conditions per person-year among non-males born in 1980 with no mental health condition at the beginning of follow-up and in the middle income quintile.\nSuggested rubric:\n\n1 point for expected, mean, or average\n1 point for number of physical health conditions\n1 point for per person-year\n1 point for non-males\n1 point for born in 1980\n1 point for no mental health condition\n1 point for middle income quintile",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>131</span>  <span class='chapter-title'>Fall 2026 Quiz 9</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_09.html#problem-2",
+    "href": "B_past_quizzes/2026_quiz_09.html#problem-2",
+    "title": "131  Fall 2026 Quiz 9",
+    "section": "131.2 Problem 2",
+    "text": "131.2 Problem 2\n(5 points) Interpret \\(\\exp(\\beta_1)\\) in real-world terms.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nThe rate ratio comparing people with a mental health condition to those without, assuming all these people are in the middle income quintile, and have the same sex and birth year.\nSuggested rubric:\n\n1 point for demonstrating understanding that we’re comparing rates\n1 point for demonstrating understanding that it’s a ratio\n1 point for comparison of with to without a mental health condition\n1 point for specifying that everyone is in the middle income quintile\n1 point for all else constant",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>131</span>  <span class='chapter-title'>Fall 2026 Quiz 9</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_09.html#problem-3",
+    "href": "B_past_quizzes/2026_quiz_09.html#problem-3",
+    "title": "131  Fall 2026 Quiz 9",
+    "section": "131.3 Problem 3",
+    "text": "131.3 Problem 3\n(5 points) Interpret \\(\\exp(\\beta_5+\\beta_{11})\\) in real-world terms.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nThe rate ratio comparing people in income quintile 5 to income quintile 3, assuming all these people have a mental health condition, and have the same sex and birth year.\nSuggested rubric:\n\n1 point for demonstrating understanding that we’re comparing rates\n1 point for demonstrating understanding that it’s a ratio\n1 point for comparison of income quintile 5 to income quintile 3\n1 point for specifying that everyone has a mental health condition\n1 point for all else constant",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>131</span>  <span class='chapter-title'>Fall 2026 Quiz 9</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_09.html#problem-4",
+    "href": "B_past_quizzes/2026_quiz_09.html#problem-4",
+    "title": "131  Fall 2026 Quiz 9",
+    "section": "131.4 Problem 4",
+    "text": "131.4 Problem 4\n(4 points) Interpret \\(\\exp(\\beta_6)\\) in real-world terms.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nThe rate ratio comparing males to non-males, holding all else constant.\nSuggested rubric:\n\n1 point for demonstrating understanding that we’re comparing rates\n1 point for demonstrating understanding that it’s a ratio\n1 point for comparison of males to non-males\n1 point for all else constant",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>131</span>  <span class='chapter-title'>Fall 2026 Quiz 9</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_09.html#problem-5",
+    "href": "B_past_quizzes/2026_quiz_09.html#problem-5",
+    "title": "131  Fall 2026 Quiz 9",
+    "section": "131.5 Problem 5",
+    "text": "131.5 Problem 5\n(5 points) In another analysis, the authors use natural cubic splines. What is a natural cubic spline? Make sure you clearly explain what each of the three component words means.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nSuggested rubric:\n\n1 point for specifying that it’s a piecewise function\n2 points for specifying that it’s smooth; 1 point for just saying it’s connected but not mentioning smoothness\n1 point for specifying that the pieces are cubic polynomials or polynomials of degree 3\n1 point for specifying that the function is linear outside the observed data",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>131</span>  <span class='chapter-title'>Fall 2026 Quiz 9</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_10.html",
+    "href": "B_past_quizzes/2026_quiz_10.html",
+    "title": "132  Fall 2026 Quiz 10",
+    "section": "",
+    "text": "132.1 Problem 1\nSuppose I measure systolic blood pressure for a simple random sample of \\(n\\) people. I only collect data at 10am and 8pm, and only on Saturdays, Sundays, Mondays, and Tuesdays. These are the variables in my data set:\nSuppose I intend to fit the following linear regression models:\nFor each of the following interpretations, identify the corresponding coefficient or sum of coefficients from the correct model above. Some interpretations have two correct answers; in order to get full points for these interpretations, you must provide both correct answers. It may help to fill out the table below, although it’s not worth any points. Each interpretation below is worth two points.\nThe expected difference in systolic blood pressure between Saturday and Sunday, holding time of day constant.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>132</span>  <span class='chapter-title'>Fall 2026 Quiz 10</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_10.html#problem-1",
+    "href": "B_past_quizzes/2026_quiz_10.html#problem-1",
+    "title": "132  Fall 2026 Quiz 10",
+    "section": "",
+    "text": "TipSolution\n\n\n\n\n\n\\(\\alpha_2\\) or \\(\\beta_2\\)\nMath\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning},\\texttt{sat} = 1,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning},\\texttt{sat} = 0,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) \\\\\n&= \\alpha_0 + \\alpha_1 \\texttt{morning} + \\alpha_2 (1) + \\alpha_3 (0) + \\alpha_4 (0) - \\left(\\alpha_0 + \\alpha_1 \\texttt{morning} + \\alpha_2 (0) + \\alpha_3 (0) + \\alpha_4 (0)\\right) \\\\\n&= \\alpha_0 + \\alpha_1 \\texttt{morning} + \\alpha_2   - \\left(\\alpha_0 + \\alpha_1 \\texttt{morning} \\right) \\\\\n&= \\alpha_0 + \\alpha_1 \\texttt{morning} + \\alpha_2   - \\alpha_0 - \\alpha_1 \\texttt{morning}  \\\\\n&= \\alpha_2\n\\end{align*}\n\\]\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning},\\texttt{sat} = 1,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning},\\texttt{sat} = 0,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) \\\\\n&= \\beta_0 + \\beta_1 \\texttt{morning} + \\beta_2 (1) + \\beta_3 \\left(0 + 0\\right) - \\left(\\beta_0 + \\beta_1 \\texttt{morning} + \\beta_2 (0) + \\beta_3 \\left(0 + 0\\right)\\right) \\\\\n&= \\beta_0 + \\beta_1 \\texttt{morning} + \\beta_2   - \\left(\\beta_0 + \\beta_1 \\texttt{morning} \\right) \\\\\n&= \\beta_0 + \\beta_1 \\texttt{morning} + \\beta_2   - \\beta_0 - \\beta_1 \\texttt{morning}  \\\\\n&=  \\beta_2      \\\\\n&= \\beta_2\n\\end{align*}\n\\]\nHeuristics\n\nWe know we’re looking for a coefficient on sat, because the comparison is Saturday to Sunday.\nSince we’re holding time of day constant, there can’t be an interaction between sat and morning.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>132</span>  <span class='chapter-title'>Fall 2026 Quiz 10</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_10.html#problem-2",
+    "href": "B_past_quizzes/2026_quiz_10.html#problem-2",
+    "title": "132  Fall 2026 Quiz 10",
+    "section": "132.2 Problem 2",
+    "text": "132.2 Problem 2\nThe expected difference in systolic blood pressure between Monday or Tuesday and Sunday, holding time of day constant.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\(\\beta_3\\)\nMath\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning},\\texttt{sat} = 0,\\texttt{mon} = 1,\\texttt{tue} = 0\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning},\\texttt{sat} = 0,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) \\\\\n&= \\beta_0 + \\beta_1 \\texttt{morning} + \\beta_2 (0) + \\beta_3 \\left(1 + 0\\right) - \\left(\\beta_0 + \\beta_1 \\texttt{morning} + \\beta_2 (0) + \\beta_3 \\left(0 + 0\\right)\\right) \\\\\n&= \\beta_0 + \\beta_1 \\texttt{morning}  + \\beta_3  - \\left(\\beta_0 + \\beta_1 \\texttt{morning} \\right) \\\\\n&= \\beta_0 + \\beta_1 \\texttt{morning}  + \\beta_3  - \\beta_0 - \\beta_1 \\texttt{morning} \\\\\n&=  \\beta_3\n\\end{align*}\n\\]\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning},\\texttt{sat} = 0,\\texttt{mon} = 0,\\texttt{tue} = 1\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning},\\texttt{sat} = 0,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) \\\\\n&= \\beta_0 + \\beta_1 \\texttt{morning} + \\beta_2 (0) + \\beta_3 \\left(0 + 1\\right) - \\left(\\beta_0 + \\beta_1 \\texttt{morning} + \\beta_2 (0) + \\beta_3 \\left(0 + 0\\right)\\right) \\\\\n&= \\beta_0 + \\beta_1 \\texttt{morning}  + \\beta_3  - \\left(\\beta_0 + \\beta_1 \\texttt{morning} \\right) \\\\\n&= \\beta_0 + \\beta_1 \\texttt{morning}  + \\beta_3  - \\beta_0 - \\beta_1 \\texttt{morning}  \\\\\n&= \\beta_3\n\\end{align*}\n\\]\nHeuristics\n\nWe know we’re looking for a coefficient on mon + tue, because the comparison is Monday or Tuesday to Sunday.\nThere can’t be an interaction between morning and mon + tue because we’re holding time of day constant.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>132</span>  <span class='chapter-title'>Fall 2026 Quiz 10</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_10.html#problem-3",
+    "href": "B_past_quizzes/2026_quiz_10.html#problem-3",
+    "title": "132  Fall 2026 Quiz 10",
+    "section": "132.3 Problem 3",
+    "text": "132.3 Problem 3\nThe expected difference in systolic blood pressure between Monday and Sunday, holding time of day constant.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\(\\alpha_3\\)\nMath\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning},\\texttt{sat} = 0,\\texttt{mon} = 1,\\texttt{tue} = 0\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning},\\texttt{sat} = 0,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) \\\\\n&= \\alpha_0 + \\alpha_1 \\texttt{morning} + \\alpha_2 (0) + \\alpha_3 (1) + \\alpha_4 (0) - \\left(\\alpha_0 + \\alpha_1 \\texttt{morning} + \\alpha_2 (0) + \\alpha_3 (0) + \\alpha_4 (0)\\right) \\\\\n&= \\alpha_0 + \\alpha_1 \\texttt{morning} + \\alpha_3  - \\left(\\alpha_0 + \\alpha_1 \\texttt{morning} \\right) \\\\\n&= \\alpha_0 + \\alpha_1 \\texttt{morning} + \\alpha_3  - \\alpha_0 - \\alpha_1 \\texttt{morning} \\\\\n&= \\alpha_3  \\\\\n\\end{align*}\n\\]\nHeuristics\n\nWe know we’re looking for a coefficient on mon because the comparison is Monday to Sunday.\nThere can’t be an interaction between mon and morning because we’re holding time of day constant.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>132</span>  <span class='chapter-title'>Fall 2026 Quiz 10</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_10.html#problem-4",
+    "href": "B_past_quizzes/2026_quiz_10.html#problem-4",
+    "title": "132  Fall 2026 Quiz 10",
+    "section": "132.4 Problem 4",
+    "text": "132.4 Problem 4\nThe expected difference in systolic blood pressure between Tuesday and Sunday, holding time of day constant.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\(\\alpha_4\\)\nMath\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning},\\texttt{sat} = 0,\\texttt{mon} = 0,\\texttt{tue} = 1\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning},\\texttt{sat} = 0,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) \\\\\n&= \\alpha_0 + \\alpha_1 \\texttt{morning} + \\alpha_2 (0) + \\alpha_3 (0) + \\alpha_4 (1) - \\left(\\alpha_0 + \\alpha_1 \\texttt{morning} + \\alpha_2 (0) + \\alpha_3 (0) + \\alpha_4 (0)\\right) \\\\\n&= \\alpha_0 + \\alpha_1 \\texttt{morning} + \\alpha_4  - \\left(\\alpha_0 + \\alpha_1 \\texttt{morning} \\right) \\\\\n&= \\alpha_0 + \\alpha_1 \\texttt{morning} + \\alpha_4  - \\alpha_0 - \\alpha_1 \\texttt{morning}  \\\\\n&=  \\alpha_4  \n\\end{align*}\n\\]\nHeuristics\n\nWe know we’re looking for a coefficient on tue because the comparison is Tuesday to Sunday.\nThere can’t be an interaction between tue and morning because we’re holding time of day constant.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>132</span>  <span class='chapter-title'>Fall 2026 Quiz 10</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_10.html#problem-5",
+    "href": "B_past_quizzes/2026_quiz_10.html#problem-5",
+    "title": "132  Fall 2026 Quiz 10",
+    "section": "132.5 Problem 5",
+    "text": "132.5 Problem 5\nThe expected difference in systolic blood pressure between morning and evening, holding day of the week constant.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\(\\alpha_1\\)\nMath\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{sat},\\texttt{mon},\\texttt{tue}\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{sat},\\texttt{mon},\\texttt{tue}\\right) \\\\\n&= \\alpha_0 + \\alpha_1 (1) + \\alpha_2 \\texttt{sat} + \\alpha_3 \\texttt{mon} + \\alpha_4 \\texttt{tue} - \\left(\\alpha_0 + \\alpha_1 (0) + \\alpha_2 \\texttt{sat} + \\alpha_3 \\texttt{mon} + \\alpha_4 \\texttt{tue}\\right) \\\\\n&= \\alpha_0 + \\alpha_1  + \\alpha_2 \\texttt{sat} + \\alpha_3 \\texttt{mon} + \\alpha_4 \\texttt{tue} - \\left(\\alpha_0  + \\alpha_2 \\texttt{sat} + \\alpha_3 \\texttt{mon} + \\alpha_4 \\texttt{tue}\\right) \\\\\n&= \\alpha_0 + \\alpha_1  + \\alpha_2 \\texttt{sat} + \\alpha_3 \\texttt{mon} + \\alpha_4 \\texttt{tue} - \\alpha_0  - \\alpha_2 \\texttt{sat} - \\alpha_3 \\texttt{mon} - \\alpha_4 \\texttt{tue} \\\\\n&= \\alpha_1\n\\end{align*}\n\\]\n\\(\\beta_1\\) is not a correct answer for this interpretation. You could arrive at \\(\\beta_1\\) by comparing the expected systolic blood pressure between morning and evening on two different days.\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{sat} = 0,\\texttt{mon} = 1,\\texttt{tue} = 0\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{sat} = 0,\\texttt{mon} = 0,\\texttt{tue} = 1\\right) \\\\\n&= \\beta_0 + \\beta_1 (1) + \\beta_2 (0) + \\beta_3 \\left(1 + 0\\right) - \\left(\\beta_0 + \\beta_1 (0) + \\beta_2 (0) + \\beta_3 \\left(0 + 1\\right)\\right) \\\\\n&= \\beta_0 + \\beta_1  + \\beta_3  - \\left(\\beta_0 + \\beta_3 \\right) \\\\\n&= \\beta_0 + \\beta_1  + \\beta_3  - \\beta_0 - \\beta_3  \\\\\n&=  \\beta_1\n\\end{align*}  \n\\]\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{sat} = 0,\\texttt{mon} = 0,\\texttt{tue} = 1\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{sat} = 0,\\texttt{mon} = 1,\\texttt{tue} = 0\\right) \\\\\n&= \\beta_0 + \\beta_1 (1) + \\beta_2 (0) + \\beta_3 \\left(0 + 1\\right) - \\left(\\beta_0 + \\beta_1 (0) + \\beta_2 (0) + \\beta_3 \\left(1 + 0\\right)\\right) \\\\\n&= \\beta_0 + \\beta_1  + \\beta_3  - \\left(\\beta_0  + \\beta_3 \\right) \\\\\n&= \\beta_0 + \\beta_1  + \\beta_3  - \\beta_0  - \\beta_3  \\\\\n&= \\beta_1  \n\\end{align*}\n\\]\nHeuristics\n\nWe know we’re looking for a coefficient on morning because the comparison is morning to evening.\nThere can’t be an interaction between morning and any of the day of the week variables because we’re holding day of the week constant.\n\\(\\beta_1\\) is not a correct answer for this interpretation. You could arrive at \\(\\beta_1\\) by comparing the expected systolic blood pressure between morning and evening on two different days.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>132</span>  <span class='chapter-title'>Fall 2026 Quiz 10</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_10.html#problem-6",
+    "href": "B_past_quizzes/2026_quiz_10.html#problem-6",
+    "title": "132  Fall 2026 Quiz 10",
+    "section": "132.6 Problem 6",
+    "text": "132.6 Problem 6\nThe expected difference in systolic blood pressure between a measurement in the morning on a Saturday or Sunday and a measurement made in the evening on any of the four days.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\(\\delta_1\\)\nMath\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{mon} = 1,\\texttt{tue} = 0\\right) \\\\\n&= \\delta_0 + \\delta_1 (1) + \\delta_2 (1) \\times \\left(0 + 0\\right) - \\left(\\delta_0 + \\delta_1 (0) + \\delta_2 (0) \\times \\left(1 + 0\\right)\\right) \\\\\n&= \\delta_0 + \\delta_1   - \\left(\\delta_0 \\right) \\\\\n&= \\delta_1\n\\end{align*}\n\\]\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{mon} = 0,\\texttt{tue} = 1\\right) \\\\\n&= \\delta_0 + \\delta_1 (1) + \\delta_2 (1) \\times \\left(0 + 0\\right) - \\left(\\delta_0 + \\delta_1 (0) + \\delta_2 (0) \\times \\left(0 + 1\\right)\\right) \\\\\n&= \\delta_0 + \\delta_1   - \\left(\\delta_0 \\right) \\\\\n&= \\delta_1\n\\end{align*}\n\\]\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) \\\\\n&= \\delta_0 + \\delta_1 (1) + \\delta_2 (1) \\times \\left(0 + 0\\right) - \\left(\\delta_0 + \\delta_1 (0) + \\delta_2 (0) \\times \\left(0 + 0\\right)\\right) \\\\\n&= \\delta_0 + \\delta_1  - \\left(\\delta_0 \\right) \\\\\n&= \\delta_1\n\\end{align*}\n\\]\nHeuristics\n\nWe know we’re looking for a coefficient on morning because the comparison is morning to evening. We are not necessarily comparing days of the week because the statement says, “a measurement in the morning on a Saturday or Sunday and a measurement made in the evening on any of the four days.” The second part of that phrase includes Saturday and Sunday as possibilities, so the day of the week might not change.\nWe know it has to be one of the models with an interaction because we’re not saying “holding day of the week constant”.\nWe know it can’t be Model 3 because if it were we would say that both measurements were made on a Monday or Tuesday or we would say both measurements were made on a Saturday or Sunday.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>132</span>  <span class='chapter-title'>Fall 2026 Quiz 10</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_10.html#problem-7",
+    "href": "B_past_quizzes/2026_quiz_10.html#problem-7",
+    "title": "132  Fall 2026 Quiz 10",
+    "section": "132.7 Problem 7",
+    "text": "132.7 Problem 7\nThe expected systolic blood pressure at 8pm on a Saturday or Sunday.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\(\\gamma_0\\)\nMath\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{mon} = 0,\\texttt{tue} = 0\\right)  \\\\\n&= \\gamma_0 + \\gamma_1 (0) + \\gamma_2 \\left(0 + 0\\right) + \\gamma_3 (0) \\times \\left(0 + 0\\right)  \\\\\n&= \\gamma_0 \\\\\n\\end{align*}\n\\]\nHeuristics\n\nOur usual heuristic is that the intercept in linear regression is the expected value of the outcome when all the explanatory variables are equal to zero.\nBecause we’re working with dummy variables, a zero can be interpreted as “not”.\nWe know this is the expected value of the outcome when it is not morning, not Monday, and not Tuesday.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>132</span>  <span class='chapter-title'>Fall 2026 Quiz 10</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_10.html#problem-8",
+    "href": "B_past_quizzes/2026_quiz_10.html#problem-8",
+    "title": "132  Fall 2026 Quiz 10",
+    "section": "132.8 Problem 8",
+    "text": "132.8 Problem 8\nThe expected systolic blood pressure at 8pm on a Sunday.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\(\\alpha_0\\) or \\(\\beta_0\\)\nMath\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{sat} = 0,\\texttt{mon} = 0,\\texttt{tue} = 0\\right)  \\\\\n&= \\alpha_0 + \\alpha_1 (0) + \\alpha_2 (0) + \\alpha_3 (0) + \\alpha_4 (0)  \\\\\n&= \\alpha_0\n\\end{align*}\n\\]\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{sat} = 0,\\texttt{mon} = 0,\\texttt{tue} = 0\\right)  \\\\\n&= \\beta_0 + \\beta_1 (0) + \\beta_2 (0) + \\beta_3 \\left(0 + 0\\right)  \\\\\n&= \\beta_0\n\\end{align*}  \n\\]\nHeuristics\n\nOur usual heuristic is that the intercept in linear regression is the expected value of the outcome when all the explanatory variables are equal to zero.\nBecause we’re working with dummy variables, a zero can be interpreted as “not”.\nWe know this is the expected value of the outcome when it is not morning, not Saturday, not Monday, and not Tuesday.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>132</span>  <span class='chapter-title'>Fall 2026 Quiz 10</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_10.html#problem-9",
+    "href": "B_past_quizzes/2026_quiz_10.html#problem-9",
+    "title": "132  Fall 2026 Quiz 10",
+    "section": "132.9 Problem 9",
+    "text": "132.9 Problem 9\nThe expected difference in systolic blood pressure between morning and evening on a Saturday or Sunday.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\(\\gamma_1\\)\nMath\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) \\\\\n&= \\gamma_0 + \\gamma_1 (1) + \\gamma_2 \\left(0 + 0\\right) + \\gamma_3 (1) \\times \\left(0 + 0\\right) - \\left(\\gamma_0 + \\gamma_1 (0) + \\gamma_2 \\left(0 + 0\\right) + \\gamma_3 (0) \\times \\left(0 + 0\\right)\\right) \\\\\n&= \\gamma_0 + \\gamma_1  - \\left(\\gamma_0 \\right) \\\\\n&= \\gamma_1\n\\end{align*}\n\\]\nHeuristics\n\nWe know we’re looking for a coefficient on morning because the comparison is morning to evening.\nSince we’re setting the day of the week to the reference group, there must be an interaction between morning and mon + tue, and that interaction term must be zeroed out.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>132</span>  <span class='chapter-title'>Fall 2026 Quiz 10</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_10.html#problem-10",
+    "href": "B_past_quizzes/2026_quiz_10.html#problem-10",
+    "title": "132  Fall 2026 Quiz 10",
+    "section": "132.10 Problem 10",
+    "text": "132.10 Problem 10\nThe expected difference in systolic blood pressure between Monday or Tuesday and Saturday or Sunday, where both are measured in the evening.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\(\\gamma_2\\)\nMath \\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{mon} = 1,\\texttt{tue} = 0\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) \\\\\n&= \\gamma_0 + \\gamma_1 (0) + \\gamma_2 \\left(1 + 0\\right) + \\gamma_3 (0) \\times \\left(1 + 0\\right) - \\left(\\gamma_0 + \\gamma_1 (0) + \\gamma_2 \\left(0 + 0\\right) + \\gamma_3 (0) \\times \\left(0 + 0\\right)\\right) \\\\\n&= \\gamma_0  + \\gamma_2   - \\left(\\gamma_0    \\right) \\\\\n&= \\gamma_2\n\\end{align*}\n\\]\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{mon} = 0,\\texttt{tue} = 1\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) \\\\\n&= \\gamma_0 + \\gamma_1 (0) + \\gamma_2 \\left(0 + 1\\right) + \\gamma_3 (0) \\times \\left(0 + 1\\right) - \\left(\\gamma_0 + \\gamma_1 (0) + \\gamma_2 \\left(0 + 0\\right) + \\gamma_3 (0) \\times \\left(0 + 0\\right)\\right) \\\\\n&= \\gamma_0  + \\gamma_2   - \\left(\\gamma_0 \\right) \\\\\n&= \\gamma_2\n\\end{align*}\n\\]\nHeuristics\n\nWe know we’re looking for a coefficient on mon + tue because the comparison is Monday or Tuesday to Saturday or Sunday.\nSince we’re setting time of day to the reference level, we know there’s an interaction between mon + tue and morning and the interaction term must be zeroed out.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>132</span>  <span class='chapter-title'>Fall 2026 Quiz 10</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_10.html#problem-11",
+    "href": "B_past_quizzes/2026_quiz_10.html#problem-11",
+    "title": "132  Fall 2026 Quiz 10",
+    "section": "132.11 Problem 11",
+    "text": "132.11 Problem 11\nThe expected difference in systolic blood pressure between a measurement in the morning on a Monday or Tuesday and a measurement made in the evening on any of the four days.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\(\\delta_1 + \\delta_2\\)\nMath \\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{mon} = 1,\\texttt{tue} = 0\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{mon} = 1,\\texttt{tue} = 0\\right) \\\\\n&= \\delta_0 + \\delta_1 (1) + \\delta_2 (1) \\times \\left(1 + 0\\right) - \\left(\\delta_0 + \\delta_1 (0) + \\delta_2 (0) \\times \\left(1 + 0\\right)\\right) \\\\\n&= \\delta_0 + \\delta_1  + \\delta_2  - \\left(\\delta_0 \\right) \\\\\n&= \\delta_1 + \\delta_2\n\\end{align*}\n\\]\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{mon} = 1,\\texttt{tue} = 0\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{mon} = 0,\\texttt{tue} = 1\\right) \\\\\n&= \\delta_0 + \\delta_1 (1) + \\delta_2 (1) \\times \\left(1 + 0\\right) - \\left(\\delta_0 + \\delta_1 (0) + \\delta_2 (0) \\times \\left(0 + 1\\right)\\right) \\\\\n&= \\delta_0 + \\delta_1  + \\delta_2  - \\left(\\delta_0 \\right) \\\\\n&= \\delta_1 + \\delta_2\n\\end{align*}\n\\]\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{mon} = 1,\\texttt{tue} = 0\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) \\\\\n&= \\delta_0 + \\delta_1 (1) + \\delta_2 (1) \\times \\left(1 + 0\\right) - \\left(\\delta_0 + \\delta_1 (0) + \\delta_2 (0) \\times \\left(0 + 0\\right)\\right) \\\\\n&= \\delta_0 + \\delta_1  + \\delta_2  - \\left(\\delta_0 \\right) \\\\\n&= \\delta_1 + \\delta_2\n\\end{align*}\n\\]\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{mon} = 0,\\texttt{tue} = 1\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{mon} = 1,\\texttt{tue} = 0\\right) \\\\\n&= \\delta_0 + \\delta_1 (1) + \\delta_2 (1) \\times \\left(0 + 1\\right) - \\left(\\delta_0 + \\delta_1 (0) + \\delta_2 (0) \\times \\left(1 + 0\\right)\\right) \\\\\n&= \\delta_0 + \\delta_1 + \\delta_2  - \\left(\\delta_0 \\right) \\\\\n&= \\delta_1 + \\delta_2\n\\end{align*}\n\\]\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{mon} = 0,\\texttt{tue} = 1\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{mon} = 0,\\texttt{tue} = 1\\right) \\\\\n&= \\delta_0 + \\delta_1 (1) + \\delta_2 (1) \\times \\left(0 + 1\\right) - \\left(\\delta_0 + \\delta_1 (0) + \\delta_2 (0) \\times \\left(0 + 1\\right)\\right) \\\\\n&= \\delta_0 + \\delta_1  + \\delta_2  - \\left(\\delta_0 \\right) \\\\\n&= \\delta_1  + \\delta_2\n\\end{align*}\n\\]\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{mon} = 0,\\texttt{tue} = 1\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) \\\\\n&= \\delta_0 + \\delta_1 (1) + \\delta_2 (1) \\times \\left(0 + 1\\right) - \\left(\\delta_0 + \\delta_1 (0) + \\delta_2 (0) \\times \\left(0 + 0\\right)\\right) \\\\\n&= \\delta_0 + \\delta_1  + \\delta_2  - \\left(\\delta_0 \\right) \\\\\n&= \\delta_1 + \\delta_2\n\\end{align*}\n\\]\nHeuristics\n\nThe comparison is morning to evening, so we need a coefficient on morning.\nThis interpretation is super weird, so it’s probably from the weird model, i.e., the one that has an interaction but not all main effects.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>132</span>  <span class='chapter-title'>Fall 2026 Quiz 10</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_10.html#problem-12",
+    "href": "B_past_quizzes/2026_quiz_10.html#problem-12",
+    "title": "132  Fall 2026 Quiz 10",
+    "section": "132.12 Problem 12",
+    "text": "132.12 Problem 12\nThe expected difference in systolic blood pressure between Monday or Tuesday and Saturday or Sunday, where both are measured in the morning.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\(\\gamma_2 + \\gamma_3\\) or \\(\\delta_2\\)\nMath\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{mon} = 1,\\texttt{tue} = 0\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) \\\\\n&= \\gamma_0 + \\gamma_1 (1) + \\gamma_2 \\left(1 + 0\\right) + \\gamma_3 (1) \\times \\left(1 + 0\\right) - \\left(\\gamma_0 + \\gamma_1 (1) + \\gamma_2 \\left(0 + 0\\right) + \\gamma_3 (1) \\times \\left(0 + 0\\right)\\right) \\\\\n&= \\gamma_0 + \\gamma_1  + \\gamma_2  + \\gamma_3  - \\left(\\gamma_0 + \\gamma_1  \\right) \\\\\n&= \\gamma_0 + \\gamma_1  + \\gamma_2  + \\gamma_3  - \\gamma_0 - \\gamma_1   \\\\\n&= \\gamma_2  + \\gamma_3\n\\end{align*}\n\\]\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{mon} = 0,\\texttt{tue} = 1\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) \\\\\n&= \\gamma_0 + \\gamma_1 (1) + \\gamma_2 \\left(0 + 1\\right) + \\gamma_3 (1) \\times \\left(0 + 1\\right) - \\left(\\gamma_0 + \\gamma_1 (1) + \\gamma_2 \\left(0 + 0\\right) + \\gamma_3 (1) \\times \\left(0 + 0\\right)\\right) \\\\\n&= \\gamma_0 + \\gamma_1 + \\gamma_2  + \\gamma_3  - \\left(\\gamma_0 + \\gamma_1  \\right) \\\\\n&= \\gamma_0 + \\gamma_1 + \\gamma_2  + \\gamma_3  - \\gamma_0 - \\gamma_1   \\\\\n&=  \\gamma_2  + \\gamma_3  \n\\end{align*}\n\\]\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{mon} = 1,\\texttt{tue} = 0\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) \\\\\n&= \\delta_0 + \\delta_1 (1) + \\delta_2 (1) \\times \\left(1 + 0\\right) - \\left(\\delta_0 + \\delta_1 (1) + \\delta_2 (1) \\times \\left(0 + 0\\right)\\right) \\\\\n&= \\delta_0 + \\delta_1 + \\delta_2  - \\left(\\delta_0 + \\delta_1  \\right) \\\\\n&= \\delta_0 + \\delta_1 + \\delta_2  - \\delta_0 - \\delta_1   \\\\\n&= \\delta_2\n\\end{align*}\n\\]\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{mon} = 0,\\texttt{tue} = 1\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) \\\\\n&= \\delta_0 + \\delta_1 (1) + \\delta_2 (1) \\times \\left(0 + 1\\right) - \\left(\\delta_0 + \\delta_1 (1) + \\delta_2 (1) \\times \\left(0 + 0\\right)\\right) \\\\\n&= \\delta_0 + \\delta_1  + \\delta_2  - \\left(\\delta_0 + \\delta_1 \\right) \\\\\n&= \\delta_0 + \\delta_1  + \\delta_2  - \\delta_0 - \\delta_1  \\\\\n&= \\delta_2\n\\end{align*}\n\\]\nHeuristics\n\nThe comparison is Monday or Tuesday to Saturday or Sunday, so we need a coefficient on mon + tue.\nWe’re fixing the other variable at something, so this must come from a model with an interaction term.\nSpecifically, we’re fixing the other variable at morning, so we need the coefficient on morning.\nTo get \\(\\delta_2\\), I think you should do the math.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>132</span>  <span class='chapter-title'>Fall 2026 Quiz 10</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_10.html#problem-13",
+    "href": "B_past_quizzes/2026_quiz_10.html#problem-13",
+    "title": "132  Fall 2026 Quiz 10",
+    "section": "132.13 Problem 13",
+    "text": "132.13 Problem 13\nThe expected difference in systolic blood pressure between morning and evening, where both are measured on a Monday or Tuesday.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\(\\gamma_1 + \\gamma_3\\)\nMath\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{mon} = 1,\\texttt{tue} = 0\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{mon} = 1,\\texttt{tue} = 0\\right) \\\\\n&= \\gamma_0 + \\gamma_1 (1) + \\gamma_2 \\left(1 + 0\\right) + \\gamma_3 (1) \\times \\left(1 + 0\\right) - \\left(\\gamma_0 + \\gamma_1 (0) + \\gamma_2 \\left(1 + 0\\right) + \\gamma_3 (0) \\times \\left(1 + 0\\right)\\right) \\\\\n&= \\gamma_0 + \\gamma_1  + \\gamma_2  + \\gamma_3  - \\left(\\gamma_0  + \\gamma_2 \\right) \\\\\n&= \\gamma_0 + \\gamma_1  + \\gamma_2  + \\gamma_3  - \\gamma_0  - \\gamma_2  \\\\\n&= \\gamma_1   + \\gamma_3\n\\end{align*}\n\\]\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{mon} = 0,\\texttt{tue} = 1\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{mon} = 0,\\texttt{tue} = 1\\right) \\\\\n&= \\gamma_0 + \\gamma_1 (1) + \\gamma_2 \\left(0 + 1\\right) + \\gamma_3 (1) \\times \\left(0 + 1\\right) - \\left(\\gamma_0 + \\gamma_1 (0) + \\gamma_2 \\left(0 + 1\\right) + \\gamma_3 (0) \\times \\left(0 + 1\\right)\\right) \\\\\n&= \\gamma_0 + \\gamma_1  + \\gamma_2  + \\gamma_3  - \\left(\\gamma_0  + \\gamma_2  \\right) \\\\\n&= \\gamma_0 + \\gamma_1  + \\gamma_2  + \\gamma_3  -\\gamma_0  - \\gamma_2   \\\\\n&= \\gamma_1   + \\gamma_3  \n\\end{align*}\n\\]\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{mon} = 1,\\texttt{tue} = 0\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{mon} = 0,\\texttt{tue} = 1\\right) \\\\\n&= \\gamma_0 + \\gamma_1 (1) + \\gamma_2 \\left(1 + 0\\right) + \\gamma_3 (1) \\times \\left(1 + 0\\right) - \\left(\\gamma_0 + \\gamma_1 (0) + \\gamma_2 \\left(0 + 1\\right) + \\gamma_3 (0) \\times \\left(0 + 1\\right)\\right) \\\\\n&= \\gamma_0 + \\gamma_1  + \\gamma_2 + \\gamma_3  - \\left(\\gamma_0  + \\gamma_2 \\right) \\\\\n&= \\gamma_0 + \\gamma_1  + \\gamma_2 + \\gamma_3  - \\gamma_0 - \\gamma_2  \\\\\n&= \\gamma_1   + \\gamma_3  \n\\end{align*}\n\\]\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 1,\\texttt{mon} = 0,\\texttt{tue} = 1\\right) - E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{mon} = 1,\\texttt{tue} = 0\\right) \\\\\n&= \\gamma_0 + \\gamma_1 (1) + \\gamma_2 \\left(0 + 1\\right) + \\gamma_3 (1) \\times \\left(0 + 1\\right) - \\left(\\gamma_0 + \\gamma_1 (0) + \\gamma_2 \\left(1 + 0\\right) + \\gamma_3 (0) \\times \\left(1 + 0\\right)\\right) \\\\\n&= \\gamma_0 + \\gamma_1  + \\gamma_2 + \\gamma_3  - \\left(\\gamma_0  + \\gamma_2  \\right) \\\\\n&= \\gamma_0 + \\gamma_1  + \\gamma_2 + \\gamma_3  - \\gamma_0  - \\gamma_2   \\\\\n&=  \\gamma_1   + \\gamma_3   \n\\end{align*}\n\\]\nHeuristics\n\nThe comparison is morning to evening, so we need the coefficient on morning.\nWe’re fixing day of the week at something, so there must be an interaction in the model.\nWe’re fixing day of the week at Monday or Tuesday, so we need the coefficient on mon + tue.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>132</span>  <span class='chapter-title'>Fall 2026 Quiz 10</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_10.html#problem-14",
+    "href": "B_past_quizzes/2026_quiz_10.html#problem-14",
+    "title": "132  Fall 2026 Quiz 10",
+    "section": "132.14 Problem 14",
+    "text": "132.14 Problem 14\nThe expected systolic blood pressure in the evening.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\(\\delta_0\\)\nMath\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{mon} = 1,\\texttt{tue} = 0\\right) \\\\\n&= \\delta_0 + \\delta_1 (0) + \\delta_2 (0) \\times \\left(1 + 0\\right)  \\\\\n&= \\delta_0\n\\end{align*}\n\\]\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{mon} = 0,\\texttt{tue} = 1\\right) \\\\\n&= \\delta_0 + \\delta_1 (0) + \\delta_2 (0) \\times \\left(0 + 1\\right)  \\\\\n&= \\delta_0\n\\end{align*}\n\\]\n\\[\n\\begin{align*}\n&E\\left(\\texttt{bp}\\middle|\\texttt{morning} = 0,\\texttt{mon} = 0,\\texttt{tue} = 0\\right) \\\\\n&= \\delta_0 + \\delta_1 (0) + \\delta_2 (0) \\times \\left(0 + 0\\right)  \\\\\n&= \\delta_0\n\\end{align*}\n\\]\nHeuristics\n\nThis is, unfortunately, an exception to the statement that “The intercept in linear regression is the expected value of the outcome when all the explanatory variables are equal to zero.” For this model, we don’t need all the explanatory variables to equal zero to arrive at the intercept. All we need is for morning to be equal to zero.\nBecause we’re working with dummy variables, a zero can be interpreted as “not”.\nWe know this is the expected value of the outcome when it is not morning.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>132</span>  <span class='chapter-title'>Fall 2026 Quiz 10</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_11.html",
+    "href": "B_past_quizzes/2026_quiz_11.html",
+    "title": "133  Fall 2026 Quiz 11",
+    "section": "",
+    "text": "133.1 Problem 1\nPlease state whether each of the following statements is true or false. You do not need to justify your answers. Each is worth one point.\nIn the context of Cox proportional hazards regression, concordance can be greater than 1.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>133</span>  <span class='chapter-title'>Fall 2026 Quiz 11</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_11.html#problem-1",
+    "href": "B_past_quizzes/2026_quiz_11.html#problem-1",
+    "title": "133  Fall 2026 Quiz 11",
+    "section": "",
+    "text": "TipSolution\n\n\n\n\n\nFalse.\nConcordance is a probability, so it’s between 0 and 1.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>133</span>  <span class='chapter-title'>Fall 2026 Quiz 11</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_11.html#problem-2",
+    "href": "B_past_quizzes/2026_quiz_11.html#problem-2",
+    "title": "133  Fall 2026 Quiz 11",
+    "section": "133.2 Problem 2",
+    "text": "133.2 Problem 2\nTo compare the performance of two Cox proportional hazards models, we can split the data into training and test sets, fit the models on the training set, and get predicted values for the test set.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nCox regression doesn’t estimate a baseline hazard, so it’s impossible to get predicted values.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>133</span>  <span class='chapter-title'>Fall 2026 Quiz 11</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_11.html#problem-3",
+    "href": "B_past_quizzes/2026_quiz_11.html#problem-3",
+    "title": "133  Fall 2026 Quiz 11",
+    "section": "133.3 Problem 3",
+    "text": "133.3 Problem 3\nTo compare the performance of two Cox proportional hazards models fit on exactly the same data, we can use the AIC.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.\nWe can use likelihood-based methods for Cox PH models.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>133</span>  <span class='chapter-title'>Fall 2026 Quiz 11</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_11.html#problem-4",
+    "href": "B_past_quizzes/2026_quiz_11.html#problem-4",
+    "title": "133  Fall 2026 Quiz 11",
+    "section": "133.4 Problem 4",
+    "text": "133.4 Problem 4\nTo compare the performance of two nested Cox proportional hazards models fit on exactly the same data, we can use the likelihood ratio test.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>133</span>  <span class='chapter-title'>Fall 2026 Quiz 11</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_11.html#problem-5",
+    "href": "B_past_quizzes/2026_quiz_11.html#problem-5",
+    "title": "133  Fall 2026 Quiz 11",
+    "section": "133.5 Problem 5",
+    "text": "133.5 Problem 5\nWhen interpreting the p-value associated with a coefficient in a Cox proportional hazards model, the null hypothesis is that the true coefficient is equal to zero.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.\nThis is pretty much always true with regression.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>133</span>  <span class='chapter-title'>Fall 2026 Quiz 11</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_11.html#problem-6",
+    "href": "B_past_quizzes/2026_quiz_11.html#problem-6",
+    "title": "133  Fall 2026 Quiz 11",
+    "section": "133.6 Problem 6",
+    "text": "133.6 Problem 6\nCox proportional hazards regression assumes that the baseline hazard is constant.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nCox regression only assumes the baseline hazard is non-negative.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>133</span>  <span class='chapter-title'>Fall 2026 Quiz 11</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_11.html#problem-7",
+    "href": "B_past_quizzes/2026_quiz_11.html#problem-7",
+    "title": "133  Fall 2026 Quiz 11",
+    "section": "133.7 Problem 7",
+    "text": "133.7 Problem 7\nSuppose I have a single binary explanatory variable in a Cox proportional hazards model. If the lines in the corresponding complementary log-log plot cross, the proportional hazards assumption is violated.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.\nParallel lines in this plot would be evidence for the proportional hazards assumption.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>133</span>  <span class='chapter-title'>Fall 2026 Quiz 11</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_11.html#problem-8",
+    "href": "B_past_quizzes/2026_quiz_11.html#problem-8",
+    "title": "133  Fall 2026 Quiz 11",
+    "section": "133.8 Problem 8",
+    "text": "133.8 Problem 8\nIn a Schoenfeld residual plot, a linear relationship between \\(t\\) (the variable on the horizontal axis) and \\(\\beta(t)\\) (the variable on the vertical axis) is evidence for the proportional hazards assumption.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nA flat line, not any line, is evidence for the PH assumption.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>133</span>  <span class='chapter-title'>Fall 2026 Quiz 11</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_11.html#problem-9",
+    "href": "B_past_quizzes/2026_quiz_11.html#problem-9",
+    "title": "133  Fall 2026 Quiz 11",
+    "section": "133.9 Problem 9",
+    "text": "133.9 Problem 9\nSmall p-values for all the Schoenfeld residuals hypothesis tests would be evidence against the proportional hazards assumption.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.\nThe null hypothesis is that the PH assumption is met.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>133</span>  <span class='chapter-title'>Fall 2026 Quiz 11</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_11.html#problem-10",
+    "href": "B_past_quizzes/2026_quiz_11.html#problem-10",
+    "title": "133  Fall 2026 Quiz 11",
+    "section": "133.10 Problem 10",
+    "text": "133.10 Problem 10\nIf we exponentiate an estimated coefficient in a Cox proportional hazards model, we can interpret the result as a hazard rate.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nSince there’s no \\(\\beta_0\\), every coefficient in a Cox PH model represents a log hazard ratio, not a log hazard rate.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>133</span>  <span class='chapter-title'>Fall 2026 Quiz 11</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_11.html#problem-11",
+    "href": "B_past_quizzes/2026_quiz_11.html#problem-11",
+    "title": "133  Fall 2026 Quiz 11",
+    "section": "133.11 Problem 11",
+    "text": "133.11 Problem 11\nIf \\(h_1(t)\\) is the hazard rate at time \\(t\\) for Group 1 and \\(h_2(t)\\) is the hazard rate at time \\(t\\) for Group 2, then \\(h_1(t) = h_2(t)^c\\) represents proportional hazards, where \\(c &gt; 0\\).\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nProportional hazards is \\(h_1(t) = ch_2(t)\\).",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>133</span>  <span class='chapter-title'>Fall 2026 Quiz 11</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_11.html#problem-12",
+    "href": "B_past_quizzes/2026_quiz_11.html#problem-12",
+    "title": "133  Fall 2026 Quiz 11",
+    "section": "133.12 Problem 12",
+    "text": "133.12 Problem 12\nIf \\(T\\) is number of attempts it takes me to turn on my lawnmower, then \\(P(T = t|T \\ge t)\\) is the discrete time hazard at attempt \\(t\\).\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.\nThis is the definition of discrete time hazard.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>133</span>  <span class='chapter-title'>Fall 2026 Quiz 11</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_11.html#problem-13",
+    "href": "B_past_quizzes/2026_quiz_11.html#problem-13",
+    "title": "133  Fall 2026 Quiz 11",
+    "section": "133.13 Problem 13",
+    "text": "133.13 Problem 13\nMedian survival is the time at which we would expect 50% of people to have had the event.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.\nThis is the definition.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>133</span>  <span class='chapter-title'>Fall 2026 Quiz 11</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_11.html#problem-14",
+    "href": "B_past_quizzes/2026_quiz_11.html#problem-14",
+    "title": "133  Fall 2026 Quiz 11",
+    "section": "133.14 Problem 14",
+    "text": "133.14 Problem 14\nIf the height of a Kaplan-Meier curve is 0.75 at six months, this means that we estimate that 75% of people will survive past six months.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>133</span>  <span class='chapter-title'>Fall 2026 Quiz 11</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_11.html#problem-15",
+    "href": "B_past_quizzes/2026_quiz_11.html#problem-15",
+    "title": "133  Fall 2026 Quiz 11",
+    "section": "133.15 Problem 15",
+    "text": "133.15 Problem 15\nSuppose I know that my doorframe is seven feet high and my guest from the Netherlands has to duck to walk under it. So, I know he’s over seven feet tall, but I’m not sure exactly how tall. This is an example of left censoring.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nThis is an example of right censoring.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>133</span>  <span class='chapter-title'>Fall 2026 Quiz 11</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_11.html#problem-16",
+    "href": "B_past_quizzes/2026_quiz_11.html#problem-16",
+    "title": "133  Fall 2026 Quiz 11",
+    "section": "133.16 Problem 16",
+    "text": "133.16 Problem 16\nA natural cubic spline can have sharp corners.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nSplines are smooth.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>133</span>  <span class='chapter-title'>Fall 2026 Quiz 11</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_11.html#problem-17",
+    "href": "B_past_quizzes/2026_quiz_11.html#problem-17",
+    "title": "133  Fall 2026 Quiz 11",
+    "section": "133.17 Problem 17",
+    "text": "133.17 Problem 17\nThe pieces of a natural cubic spline are of the form \\(y = a\\exp(3b)\\).\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nThe pieces of a natural cubic spline are of the form \\(y = a + bx + cx^2 + dx^3\\).",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>133</span>  <span class='chapter-title'>Fall 2026 Quiz 11</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_11.html#problem-18",
+    "href": "B_past_quizzes/2026_quiz_11.html#problem-18",
+    "title": "133  Fall 2026 Quiz 11",
+    "section": "133.18 Problem 18",
+    "text": "133.18 Problem 18\nThe natural'' innatural cubic spline’’ means that we use the natural log.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nIt means that the function is linear beyond the range of the data.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>133</span>  <span class='chapter-title'>Fall 2026 Quiz 11</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_11.html#problem-19",
+    "href": "B_past_quizzes/2026_quiz_11.html#problem-19",
+    "title": "133  Fall 2026 Quiz 11",
+    "section": "133.19 Problem 19",
+    "text": "133.19 Problem 19\nA very high variance inflation factor could be an indication of collinearity among the explanatory variables.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.\nCollinearity causes high VIFs.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>133</span>  <span class='chapter-title'>Fall 2026 Quiz 11</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_11.html#problem-20",
+    "href": "B_past_quizzes/2026_quiz_11.html#problem-20",
+    "title": "133  Fall 2026 Quiz 11",
+    "section": "133.20 Problem 20",
+    "text": "133.20 Problem 20\nThe link function is a key component of a generalized linear model (GLM).\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nTrue.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>133</span>  <span class='chapter-title'>Fall 2026 Quiz 11</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_11.html#problem-21",
+    "href": "B_past_quizzes/2026_quiz_11.html#problem-21",
+    "title": "133  Fall 2026 Quiz 11",
+    "section": "133.21 Problem 21",
+    "text": "133.21 Problem 21\nWith generalized linear models (GLMs), we usually do not assume a distribution for the outcome.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFalse.\nAssuming a distribution is one of the key components of GLMs.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>133</span>  <span class='chapter-title'>Fall 2026 Quiz 11</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_12.html",
+    "href": "B_past_quizzes/2026_quiz_12.html",
+    "title": "134  Fall 2026 Quiz 12",
+    "section": "",
+    "text": "134.1 Problem 1\nA group of researchers did an experiment to study the pharmacokinetics of alphatine, a harmless compound that appears naturally in the blood but which can also be given in pill form. The researchers gave the participants different doses of alphatine (measured in g/m\\(^2\\)) and then measured the plasma concentration of alphatine (measured in \\(\\mu\\text{mol/L}\\)). They then did a simple linear regression of plasma concentration on dose. In symbols, the researchers assumed \\(E\\left(\\texttt{plasma}\\middle|\\texttt{dose}\\right) = \\beta_0 + \\beta_1 \\times \\texttt{dose}\\). The researchers don’t know this, but the true values of the parameters are \\(\\beta_0 = 30\\) and \\(\\beta_1 = 0.5\\). The regression results are below. Assume the residual plots showed that the assumptions of simple linear regression were met.\nThe researchers also fit a second model with two covariates: dose and sex assigned at birth. They conducted a likelihood ratio test to compare the two models and got a p-value of 0.49.\nJust in case it’s not clear, I made up alphatine. It’s not a real compound. Also, the estimates in the output above are too neat to be real, but I wanted the values to be easy to graph. So, pretend (just for this quiz) that it would be normal to see estimates that are whole numbers.\n(6 points) In the blank plot below, draw the estimated and true simple linear regression lines. Make sure to clearly label the lines so the grader knows which one is the estimated regression line and which one is the true regression line.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>134</span>  <span class='chapter-title'>Fall 2026 Quiz 12</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_12.html#problem-1",
+    "href": "B_past_quizzes/2026_quiz_12.html#problem-1",
+    "title": "134  Fall 2026 Quiz 12",
+    "section": "",
+    "text": "Note\n\n\n\nI provided two blank plots on the paper quiz in case anyone made a mistake on the first one. I wrote, “If you make a mistake in pen, you can use Figure 1 on page 1 as a backup. Just make a note that you made a mistake and that the grader should use Figure 1 instead.”\n\n\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nSuggested rubric:\n\n1 point for each correct intercept\n1 point for each correct slope\n1 point for each correct label",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>134</span>  <span class='chapter-title'>Fall 2026 Quiz 12</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_12.html#problem-2",
+    "href": "B_past_quizzes/2026_quiz_12.html#problem-2",
+    "title": "134  Fall 2026 Quiz 12",
+    "section": "134.2 Problem 2",
+    "text": "134.2 Problem 2\nFor each null or alternative hypothesis below, provide the corresponding p-value from the results. The same p-value may be used twice, for example, for null and alternative hypotheses that belong to the same hypothesis test. Some p-values in the results may not correspond to any hypotheses below. If a hypothesis below doesn’t have any corresponding p-value in the results, write “Not tested.” Blank responses will be graded as incorrect. Each is worth one point.\n\n134.2.1 Part (a)\nNull hypothesis: \\(\\beta_0 = 30\\).\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nNot tested.\n\n\n\n\n\n134.2.2 Part (b)\nNull hypothesis: \\(\\beta_0 \\ne 30\\).\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nNot tested.\n\n\n\n\n\n134.2.3 Part (c)\nAlternative hypothesis: \\(\\beta_0 \\ne 0\\).\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n0.00027\n\n\n\n\n\n134.2.4 Part (d)\nNull hypothesis: The proportional hazards assumption is satisfied.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nNot tested.\n\n\n\n\n\n134.2.5 Part (e)\nNull hypothesis: The smaller model is the correct one.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n0.49\n\n\n\n\n\n134.2.6 Part (f)\nNull hypothesis: \\(\\beta_1 = 0\\).\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n\\(1.38 \\times 10^{-14}\\) or \\(1.377 \\times 10^{-14}\\) (both are correct)\n\n\n\n\n\n134.2.7 Part (g)\nAlternative hypothesis: \\(\\beta_1 \\ne 0.5\\).\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nNot tested.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>134</span>  <span class='chapter-title'>Fall 2026 Quiz 12</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_12.html#problem-3",
+    "href": "B_past_quizzes/2026_quiz_12.html#problem-3",
+    "title": "134  Fall 2026 Quiz 12",
+    "section": "134.3 Problem 3",
+    "text": "134.3 Problem 3\nIn this study, the possible doses were 0, 15, 30, 50, 70, 90, and 110 g/m\\(^2\\). There were five participants for each dose. None of the participants received a dose of 100 g/m\\(^2\\), but the researchers want to estimate the expected plasma concentration of alphatine for people receiving a dose of 100 g/m\\(^2\\).\n\n134.3.1 Part (a)\n(2 points) What is the appropriate hypothesis test for this objective? Justify your answer. If there is no appropriate hypothesis test for this objective, state so and provide an argument why.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nThere is no appropriate hypothesis test for this objective. The objective is estimation; the researchers want to estimate a parameter, not determine if it is not equal to, greater than, or less than some value.\n\n\n\n\n\n134.3.2 Part (b)\n(1 point) On average, how wrong is the researchers’ estimate of the plasma concentration of alphatine for people receiving a dose of 100 g/m\\(^2\\)? In other words, how far off will they be, on average, in reality?\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n40 \\(\\mu\\text{mol/L}\\)\nYou still get this point if your answer is wrong but accurately reflects the vertical distance between the two lines in your plot when the dose is 100 g/m\\(^2\\). You do not need to provide the units to get this point.\n\n\n\n\n\n134.3.3 Part (c)\n(2 points) Is there evidence of an association between dose and plasma concentration? Justify your answer.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nYes, because the p-value on dose is very small and the residual plots show the linearity assumption is met.\nSuggested rubric:\n\n1 point for yes\n1 point for mentioning the p-value being small\n\n\n\n\n\n\n134.3.4 Part (d)\n(2 points) Do your answers to (b) and (c) contradict each other? Why or why not?\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nNo. Just because dose and plasma concentration have a linear association in these data doesn’t mean that the strength of that association is accurately estimated.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>134</span>  <span class='chapter-title'>Fall 2026 Quiz 12</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_13.html",
+    "href": "B_past_quizzes/2026_quiz_13.html",
+    "title": "135  Fall 2026 Quiz 13",
+    "section": "",
+    "text": "135.1 Problem 1\nThis quiz is based on the article “Maternal Prenatal Diet and Colic and Eczema Among Infants”, which appeared in JAMA Network Open in October of this year. The participants were “1324 infants enrolled prenatally in a longitudinal cohort study”. Table 2 from the article and its associated fine print are above. The authors used the baseline category logit model.\nAs a reminder, this is the generic regression equation for the baseline category logit model: For each \\(m\\in\\{1,2,\\dotsc,M-2,M-1\\}\\), \\[\n\\log \\left(\\frac{P\\left(Y_i = m\\middle|X_{i1},\\dotsc,X_{ip}\\right)}{P\\left(Y_i = M\\middle|X_{i1},\\dotsc,X_{ip}\\right)}\\right) = \\beta_{0m} + \\beta_{1m} X_{i1} + \\cdots + \\beta_{pm} X_{ip} \\text{.}\n\\]\nThe following information is not strictly necessary for you to correctly answer the questions on this quiz, but I’m providing it in case you’re curious. Quotes are taken from the article.\n(1 point) Why is “odds ratio” a misnomer (a wrong or inappropriate term)?",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>135</span>  <span class='chapter-title'>Fall 2026 Quiz 13</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_13.html#problem-1",
+    "href": "B_past_quizzes/2026_quiz_13.html#problem-1",
+    "title": "135  Fall 2026 Quiz 13",
+    "section": "",
+    "text": "TipSolution\n\n\n\n\n\nThe values in the table aren’t odds ratios, they’re relative risk ratios, i.e., risk ratio ratios.\nThat’s enough to get full credit for this question, but it may be unsatisfying to some of you. You might be thinking, “Every odds is a relative risk,” which is true. Every odds is a relative risk, but not every relative risk is an odds. What distinguishes the two is that in an odds, the numerator and denominator must sum to 1. So, it would be most accurate to say that the table has relative risk ratios where the numerator and denominator of each relative risk don’t sum to 1.\nIf you just said that odds ratio is only appropriate for a binary outcome, that’s not enough. Recall that for the cumulative logit model, you can have a categorical outcome and still estimate odds ratios.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>135</span>  <span class='chapter-title'>Fall 2026 Quiz 13</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_13.html#problem-2",
+    "href": "B_past_quizzes/2026_quiz_13.html#problem-2",
+    "title": "135  Fall 2026 Quiz 13",
+    "section": "135.2 Problem 2",
+    "text": "135.2 Problem 2\n(1 point) The table makes it seem like MDS early pregnancy, MDS midpregnancy, MDS mean, DII early pregnancy, DII midpregnancy, and DII mean were all included together as explanatory variables in the same model. Why can’t this be the case? Hint: MDS and DII were each measured exactly twice during pregnancy.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nFor each of MDS and DII, the mean is a linear combination of the early and midpregnancy values. You can’t include explanatory variables in the same model if one is a linear combination of the others.\nIf you just said something about the variables being correlated or dependent, that’s not enough. It’s possible to include correlated variables in a model; for example, the interaction term is usually highly correlated with its component variables.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>135</span>  <span class='chapter-title'>Fall 2026 Quiz 13</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_13.html#problem-3",
+    "href": "B_past_quizzes/2026_quiz_13.html#problem-3",
+    "title": "135  Fall 2026 Quiz 13",
+    "section": "135.3 Problem 3",
+    "text": "135.3 Problem 3\nFor each statement below, please provide the missing numerical value; you can write it to the left of the statement. Each is worth one point.\n\n135.3.1 Part (a)\nThe ratio of the risk of “Yes colic, yes eczema” to the risk of “No colic or eczema” among infants with a midpregnancy MDS of \\(x+1\\) is ??? times the same ratio among infants with a midpregnancy MDS of \\(x\\), holding maternal age at enrollment, maternal race and ethnicity, education, parity, and smoking constant.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n0.88\n\n\n\n\n\n135.3.2 Part (b)\nThe ratio of the risk of “Yes colic, yes eczema” to the risk of “No colic or eczema” among infants with a midpregnancy MDS of \\(x+1\\) is ??? times the same ratio among infants with a midpregnancy MDS of \\(x\\), holding maternal age at enrollment constant.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n0.85\n\n\n\n\n\n135.3.3 Part (c)\nThe ratio of the risk of “Yes colic, yes eczema” to the risk of “No colic or eczema” among infants with a midpregnancy DII score of \\(x+1\\) is ??? times the same ratio among infants with a midpregnancy DII score of \\(x\\), holding maternal age at enrollment constant.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n1.38\n\n\n\n\n\n135.3.4 Part (d)\nThe ratio of the risk of “No colic, yes eczema” to the risk of “No colic or eczema” among infants with a mean MDS of \\(x+1\\) is ??? times the same ratio among infants with a mean MDS of \\(x\\), holding maternal age at enrollment constant.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n1.03\n\n\n\n\n\n135.3.5 Part (e)\nThe ratio of the risk of “Yes colic, no eczema” to the risk of “No colic or eczema” among infants with a mean MDS of \\(x+1\\) is ??? times the same ratio among infants with a mean MDS of \\(x\\), holding maternal age at enrollment, maternal race and ethnicity, education, parity, and smoking constant.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n0.99\n\n\n\n\n\n135.3.6 Part (f)\nThe ratio of the risk of “Yes colic, no eczema” to the risk of “No colic or eczema” among infants with a mean DII score of \\(x+1\\) is ??? times the same ratio among infants with a mean DII score of \\(x\\), holding maternal age at enrollment constant.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n0.90\n\n\n\n\n\n135.3.7 Part (g)\nThe ratio of the risk of “No colic, yes eczema” to the risk of “No colic or eczema” among infants with an early pregnancy MDS of \\(x+1\\) is ??? times the same ratio among infants with an early pregnancy MDS of \\(x\\), holding maternal age at enrollment, maternal race and ethnicity, education, parity, smoking, and maternal atopy history constant.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n1.05\n\n\n\n\n\n135.3.8 Part (h)\nThe ratio of the risk of “No colic, yes eczema” to the risk of “No colic or eczema” among infants with a mean DII score of \\(x+1\\) is ??? times the same ratio among infants with a mean DII score of \\(x\\), holding maternal age at enrollment, maternal race and ethnicity, education, parity, smoking, and maternal atopy history constant.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n0.92\n\n\n\n\n\n135.3.9 Part (i)\nThe ratio of the risk of “Yes colic, yes eczema” to the risk of “No colic or eczema” among infants with an early pregnancy DII score of \\(x+1\\) is ??? times the same ratio among infants with an early pregnancy DII score of \\(x\\), holding maternal age at enrollment, maternal race and ethnicity, education, parity, smoking, and maternal atopy history constant.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n1.22\n\n\n\n\n\n135.3.10 Part (j)\nThe ratio of the risk of “Yes colic, no eczema” to the risk of “No colic or eczema” among infants with a midpregnancy MDS of \\(x+1\\) is ??? times the same ratio among infants with a midpregnancy MDS of \\(x\\), holding maternal age at enrollment constant.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n1.01\n\n\n\n\n\n135.3.11 Part (k)\nThe ratio of the risk of “Yes colic, no eczema” to the risk of “No colic or eczema” among infants with an early pregnancy MDS of \\(x+1\\) is ??? times the same ratio among infants with an early pregnancy MDS of \\(x\\), holding maternal age at enrollment, maternal race and ethnicity, education, parity, smoking, and maternal atopy history constant.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n1.00\n\n\n\n\n\n135.3.12 Part (l)\nThe ratio of the risk of “Yes colic, yes eczema” to the risk of “No colic or eczema” among infants with a midpregnancy MDS of \\(x+1\\) is ??? times the same ratio among infants with a midpregnancy MDS of \\(x\\), holding maternal age at enrollment, maternal race and ethnicity, education, parity, smoking, and maternal atopy history constant.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n0.89\n\n\n\n\n\n135.3.13 Part (m)\nThe ratio of the risk of “No colic, yes eczema” to the risk of “No colic or eczema” among infants with a midpregnancy DII score of \\(x+1\\) is ??? times the same ratio among infants with a midpregnancy DII score of \\(x\\), holding maternal age at enrollment, maternal race and ethnicity, education, parity, and smoking constant.\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\n0.98",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>135</span>  <span class='chapter-title'>Fall 2026 Quiz 13</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_14.html",
+    "href": "B_past_quizzes/2026_quiz_14.html",
+    "title": "136  Fall 2026 Quiz 14",
+    "section": "",
+    "text": "136.1 Table 1\nSuppose you have data from a randomized controlled trial, where participants were stratified into low, medium, and high risk groups before being randomized to treatment or control. You have the following variables in your data set:\nBy changing the variables you include in the model, you obtain these linear regression equations, all fit on the same data:\nNext to each table below, write the letter of the corresponding equation. The cells of the tables contain \\(\\hat{E}\\left(\\texttt{outcome}\\middle|\\texttt{treat},\\texttt{med},\\texttt{high}\\right)\\).",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>136</span>  <span class='chapter-title'>Fall 2026 Quiz 14</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_14.html#table-1",
+    "href": "B_past_quizzes/2026_quiz_14.html#table-1",
+    "title": "136  Fall 2026 Quiz 14",
+    "section": "",
+    "text": "Treatment\nControl\n\n\n\n\nLow Risk\n6\n6\n\n\nMedium Risk\n6\n12\n\n\nHigh Risk\n12\n24\n\n\n\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nEquation I. There’s a different relationship between treatment and control for every level of risk, so there must be an interaction term. Every level of risk has different values, so med and high must both be in the model.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>136</span>  <span class='chapter-title'>Fall 2026 Quiz 14</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_14.html#table-2",
+    "href": "B_past_quizzes/2026_quiz_14.html#table-2",
+    "title": "136  Fall 2026 Quiz 14",
+    "section": "136.2 Table 2",
+    "text": "136.2 Table 2\n\n\n\n\nTreatment\nControl\n\n\n\n\nLow Risk\n6\n0\n\n\nMedium Risk\n6\n12\n\n\nHigh Risk\n12\n24\n\n\n\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nEquation L. This has zero in the low risk/control cell, so it must be one of the equations without an intercept. It has different relationships between treatment and control for every level of risk, so it must have an interaction term.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>136</span>  <span class='chapter-title'>Fall 2026 Quiz 14</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_14.html#table-3",
+    "href": "B_past_quizzes/2026_quiz_14.html#table-3",
+    "title": "136  Fall 2026 Quiz 14",
+    "section": "136.3 Table 3",
+    "text": "136.3 Table 3\n\n\n\n\nTreatment\nControl\n\n\n\n\nLow Risk\n7.5\n7.5\n\n\nMedium Risk\n7.5\n7.5\n\n\nHigh Risk\n18\n18\n\n\n\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nEquation D. This has one value for anything that’s not high risk and another value for anything that is high risk, so it must be the equation with high as the only explanatory variable.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>136</span>  <span class='chapter-title'>Fall 2026 Quiz 14</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_14.html#table-4",
+    "href": "B_past_quizzes/2026_quiz_14.html#table-4",
+    "title": "136  Fall 2026 Quiz 14",
+    "section": "136.4 Table 4",
+    "text": "136.4 Table 4\n\n\n\n\nTreatment\nControl\n\n\n\n\nLow Risk\n6\n9\n\n\nMedium Risk\n6\n9\n\n\nHigh Risk\n12\n24\n\n\n\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nEquation J. This has the same relationship between treatment and control for low and medium risk, but a different relationship for high risk. So, there must be an interaction term between treat and high but no med.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>136</span>  <span class='chapter-title'>Fall 2026 Quiz 14</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_14.html#table-5",
+    "href": "B_past_quizzes/2026_quiz_14.html#table-5",
+    "title": "136  Fall 2026 Quiz 14",
+    "section": "136.5 Table 5",
+    "text": "136.5 Table 5\n\n\n\n\nTreatment\nControl\n\n\n\n\nLow Risk\n8\n14\n\n\nMedium Risk\n8\n14\n\n\nHigh Risk\n8\n14\n\n\n\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nEquation B. The only difference is between treatment and control, so this must be the model that just has treat as the only variable.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>136</span>  <span class='chapter-title'>Fall 2026 Quiz 14</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_14.html#table-6",
+    "href": "B_past_quizzes/2026_quiz_14.html#table-6",
+    "title": "136  Fall 2026 Quiz 14",
+    "section": "136.6 Table 6",
+    "text": "136.6 Table 6\n\n\n\n\nTreatment\nControl\n\n\n\n\nLow Risk\n4.5\n10.5\n\n\nMedium Risk\n4.5\n10.5\n\n\nHigh Risk\n15\n21\n\n\n\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nEquation G. There’s the same relationship between treatment and control for every level of risk, so there can’t be an interaction term. Low and medium risk are treated the same, so there must be no med.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>136</span>  <span class='chapter-title'>Fall 2026 Quiz 14</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_14.html#table-7",
+    "href": "B_past_quizzes/2026_quiz_14.html#table-7",
+    "title": "136  Fall 2026 Quiz 14",
+    "section": "136.7 Table 7",
+    "text": "136.7 Table 7\n\n\n\n\nTreatment\nControl\n\n\n\n\nLow Risk\n11\n11\n\n\nMedium Risk\n11\n11\n\n\nHigh Risk\n11\n11\n\n\n\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nEquation A. This has the same value in every cell, so it must be the intercept-only model.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>136</span>  <span class='chapter-title'>Fall 2026 Quiz 14</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_14.html#table-8",
+    "href": "B_past_quizzes/2026_quiz_14.html#table-8",
+    "title": "136  Fall 2026 Quiz 14",
+    "section": "136.8 Table 8",
+    "text": "136.8 Table 8\n\n\n\n\nTreatment\nControl\n\n\n\n\nLow Risk\n9\n15\n\n\nMedium Risk\n6\n12\n\n\nHigh Risk\n9\n15\n\n\n\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nEquation F. There’s the same relationship between treatment and control for every level of risk, so there can’t be an interaction term. Low and high risk have the same values, so there must be no high in the model.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>136</span>  <span class='chapter-title'>Fall 2026 Quiz 14</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_14.html#table-9",
+    "href": "B_past_quizzes/2026_quiz_14.html#table-9",
+    "title": "136  Fall 2026 Quiz 14",
+    "section": "136.9 Table 9",
+    "text": "136.9 Table 9\n\n\n\n\nTreatment\nControl\n\n\n\n\nLow Risk\n12\n12\n\n\nMedium Risk\n9\n9\n\n\nHigh Risk\n12\n12\n\n\n\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nEquation C. This has one value for medium risk and one value for anything that’s not medium risk, so it must be the model with med as the only explanatory variable.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>136</span>  <span class='chapter-title'>Fall 2026 Quiz 14</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_14.html#table-10",
+    "href": "B_past_quizzes/2026_quiz_14.html#table-10",
+    "title": "136  Fall 2026 Quiz 14",
+    "section": "136.10 Table 10",
+    "text": "136.10 Table 10\n\n\n\n\nTreatment\nControl\n\n\n\n\nLow Risk\n6\n6\n\n\nMedium Risk\n9\n9\n\n\nHigh Risk\n18\n18\n\n\n\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nEquation E. This has identical values within risk levels and different values between risk levels, so it must be the model with med and high but no treat.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>136</span>  <span class='chapter-title'>Fall 2026 Quiz 14</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_14.html#table-11",
+    "href": "B_past_quizzes/2026_quiz_14.html#table-11",
+    "title": "136  Fall 2026 Quiz 14",
+    "section": "136.11 Table 11",
+    "text": "136.11 Table 11\n\n\n\n\nTreatment\nControl\n\n\n\n\nLow Risk\n-1.5\n0\n\n\nMedium Risk\n8.25\n9.75\n\n\nHigh Risk\n17.25\n18.75\n\n\n\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nEquation K. This has zero in the low risk/control cell, so it must be one of the equations without an intercept. It has the same relationship between treatment and control for every level of risk, so it must not have an interaction term.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>136</span>  <span class='chapter-title'>Fall 2026 Quiz 14</span>"
+    ]
+  },
+  {
+    "objectID": "B_past_quizzes/2026_quiz_14.html#table-12",
+    "href": "B_past_quizzes/2026_quiz_14.html#table-12",
+    "title": "136  Fall 2026 Quiz 14",
+    "section": "136.12 Table 12",
+    "text": "136.12 Table 12\n\n\n\n\nTreatment\nControl\n\n\n\n\nLow Risk\n3\n9\n\n\nMedium Risk\n6\n12\n\n\nHigh Risk\n15\n21\n\n\n\n\n\n\n\n\n\nTipSolution\n\n\n\n\n\nEquation H. There’s the same relationship between treatment and control for every level of risk, so there can’t be an interaction term. Low, medium, and high risk are all different, so med and high must be in the model.",
+    "crumbs": [
+      "Appendix B: Past Quizzes",
+      "<span class='chapter-number'>136</span>  <span class='chapter-title'>Fall 2026 Quiz 14</span>"
     ]
   }
 ]
