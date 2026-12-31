@@ -1,0 +1,357 @@
+---
+title: "Fall 2026 Quiz 12"
+date: "2026-12-04"
+execute:
+  echo: false
+---
+
+A group of researchers did an experiment
+to study the pharmacokinetics of alphatine,
+a harmless compound that appears naturally in the blood but which can also be given
+in pill form.
+The researchers gave the participants different doses of alphatine
+(measured in g/m$^2$)
+and then measured the plasma concentration of alphatine
+(measured in $\mu\text{mol/L}$).
+They then did a simple linear regression of plasma concentration on dose.
+In symbols, the researchers assumed
+$E\left(\texttt{plasma}\middle|\texttt{dose}\right) = \beta_0 + \beta_1 \times \texttt{dose}$.
+The researchers don't know this,
+but the true values of the parameters are $\beta_0 = 30$
+and $\beta_1 = 0.5$.
+The regression results are below.
+Assume the residual plots showed that the assumptions of simple linear regression were met.
+```{r}
+# Set seed
+set.seed(12)
+
+# Sample size per dose
+n_per_dose <- 5
+
+# Dose levels (g/m^2)
+# Taken from Figure 6
+distinct_doses <- c(0,
+                    15,
+                    30,
+                    50,
+                    70,
+                    90,
+                    110)
+dose <- rep(x = distinct_doses,
+            each = n_per_dose)
+
+# Parameter values
+true_beta_0 <- 30
+true_beta_1 <- 0.5
+bias_beta_0 <- 20
+bias_beta_1 <- 1
+
+# Random error
+epsilon <- rnorm(n = length(dose),
+                 sd = 20)
+for(i in 1:length(distinct_doses)){
+  start_index <- (i - 1) * n_per_dose + 1
+  stop_index <- i * n_per_dose
+  subtract_this <- mean(epsilon[start_index:stop_index])
+  epsilon[start_index:stop_index] <- epsilon[start_index:stop_index] - subtract_this
+}
+
+# Plasma concentration (umol/L)
+plasma <- bias_beta_0 + bias_beta_1 * dose + epsilon
+
+# Simple linear regression
+mod_01 <- lm(plasma ~ dose)
+summary(mod_01)
+```
+
+The researchers also fit a second model with two covariates:
+dose and sex assigned at birth.
+They conducted a likelihood ratio test to compare the two models
+and got a p-value of 0.49.
+
+Just in case it's not clear, I made up alphatine.
+It's not a real compound.
+Also, the estimates in the output above are too neat to be real,
+but I wanted the values to be easy to graph.
+So, pretend (just for this quiz) that it would be normal to see estimates
+that are whole numbers.
+
+
+
+::: {.callout-note}
+
+I don't know anything about pharmacokinetics,
+so I based this quiz on
+[The Pharmacokinetics of Vitamin C](https://doi.org/10.3390/nu11102412).
+
+:::
+
+
+
+## Problem 1
+
+(6 points)
+In the blank plot below,
+draw the estimated and true simple linear regression lines.
+Make sure to clearly label the lines so the grader knows which one is
+the estimated regression line and which one is the true regression line.
+
+
+```{r}
+plot(x = 1,
+     type = "n",
+     xlim = c(0,100),
+     ylim = c(0,125),
+     xlab = "Dose (g/m^2)",
+     ylab = "Plasma concentration (umol/L)")
+abline(h = 20 * 0:6,
+       v = 20 * 0:5,
+       col = "gray",
+       lty = 2)
+```
+
+
+::: {.callout-note}
+
+I provided two blank plots on the paper quiz in case anyone made a mistake
+on the first one.
+I wrote,
+"If you make a mistake in pen,
+you can use Figure 1 on page 1 as a backup.
+Just make a note that you made a mistake and that the grader
+should use Figure 1 instead."
+
+:::
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+```{r}
+plot(x = 1,
+     type = "n",
+     xlim = c(0,100),
+     ylim = c(0,125),
+     xlab = "Dose (g/m^2)",
+     ylab = "Plasma concentration (umol/L)")
+abline(h = 20 * 0:6,
+       v = 20 * 0:5,
+       col = "gray",
+       lty = 2)
+abline(a = true_beta_0,
+       b = true_beta_1)
+abline(a = bias_beta_0,
+       b = bias_beta_1,
+       lty = 2)
+legend(x = "topleft",
+       lty = c(1,2),
+       legend = c("Truth",
+                  "Estimate"))
+```
+
+Suggested rubric:
+
+- 1 point for each correct intercept
+- 1 point for each correct slope
+- 1 point for each correct label
+
+
+:::
+
+
+
+## Problem 2
+
+For each  null or alternative hypothesis below,
+provide the corresponding p-value from the results.
+The same p-value may be used twice,
+for example, for null and alternative hypotheses
+that belong to the same hypothesis test.
+Some p-values in the results may not correspond to any hypotheses below.
+If a hypothesis below doesn't have any corresponding p-value in the results,
+write "Not tested."
+Blank responses will be graded as incorrect.
+Each is worth one point.
+
+### Part (a)
+
+Null hypothesis: $\beta_0 = 30$.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Not tested.
+
+:::
+
+### Part (b)
+
+Null hypothesis: $\beta_0 \ne 30$.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Not tested.
+
+
+:::
+
+### Part (c)
+
+Alternative hypothesis: $\beta_0 \ne 0$.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+0.00027
+
+:::
+
+### Part (d)
+
+Null hypothesis: The proportional hazards assumption is satisfied.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Not tested.
+
+:::
+
+### Part (e)
+
+Null hypothesis: The smaller model is the correct one.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+0.49
+
+:::
+
+### Part (f)
+
+Null hypothesis: $\beta_1 = 0$.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+$1.38 \times 10^{-14}$ or $1.377 \times 10^{-14}$ (both are correct)
+
+:::
+
+### Part (g)
+
+Alternative hypothesis: $\beta_1 \ne 0.5$.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Not tested.
+
+:::
+
+
+
+## Problem 3
+
+In this study, the possible doses were 0, 15, 30, 50, 70, 90, and 110 g/m$^2$.
+There were five participants for each dose.
+None of the participants received a dose of 100 g/m$^2$,
+but the researchers want to estimate the expected plasma concentration of alphatine
+for people receiving a dose of 100 g/m$^2$.
+
+### Part (a)
+
+(2 points)
+What is the appropriate hypothesis test for this objective?
+Justify your answer.
+If there is no appropriate hypothesis test for this objective,
+state so and provide an argument why.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+There is no appropriate hypothesis test for this objective.
+The objective is estimation;
+the researchers want to estimate a parameter, not determine if it is
+not equal to, greater than, or less than some value.
+
+:::
+
+### Part (b)
+
+(1 point)
+On average, how wrong is the researchers' estimate of the plasma concentration
+of alphatine for people receiving a dose of 100 g/m$^2$?
+In other words, how far off will they be, on average, in reality?
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+40  $\mu\text{mol/L}$
+
+You still get this point if your answer is wrong but accurately reflects
+the vertical distance between the two lines in your plot
+when the dose is 100 g/m$^2$.
+You do not need to provide the units to get this point.
+
+:::
+
+### Part (c)
+
+(2 points)
+Is there evidence of an association between dose and plasma concentration?
+Justify your answer.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Yes, because the p-value on `dose` is very small
+and the residual plots show the linearity assumption is met.
+
+Suggested rubric:
+
+- 1 point for yes
+- 1 point for mentioning the p-value being small
+
+
+:::
+
+### Part (d)
+
+(2 points)
+Do your answers to (b) and (c) contradict each other?
+Why or why not?
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+No.
+Just because dose and plasma concentration have a linear association in these data
+doesn't mean that the strength of that association is accurately estimated.
+
+:::
+
+
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
