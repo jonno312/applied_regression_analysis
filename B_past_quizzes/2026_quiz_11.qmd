@@ -1,0 +1,327 @@
+---
+title: "Fall 2026 Quiz 11"
+date: "2026-11-20"
+execute:
+  echo: false
+---
+
+
+Please state whether each of the following statements is true or false.
+You do not need to justify your answers.
+Each is worth one point.
+
+
+## Problem 1
+
+In the context of Cox proportional hazards regression,
+concordance can be greater than 1.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+Concordance is a probability, so it's between 0 and 1.
+
+:::
+
+## Problem 2
+
+To compare the performance of two Cox proportional hazards models,
+we can split the data into training and test sets,
+fit the models on the training set,
+and get predicted values for the test set.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+Cox regression doesn't estimate a baseline hazard,
+so it's impossible to get predicted values.
+
+:::
+
+## Problem 3
+
+To compare the performance of two Cox proportional hazards models
+fit on exactly the same data,
+we can use the AIC.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+We can use likelihood-based methods for Cox PH models.
+
+:::
+
+## Problem 4
+
+To compare the performance of two nested Cox proportional hazards models
+fit on exactly the same data,
+we can use the likelihood ratio test.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+:::
+
+## Problem 5
+
+When interpreting the p-value associated with a coefficient
+in a Cox proportional hazards model,
+the null hypothesis is that the true coefficient is equal to zero.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+This is pretty much always true with regression.
+
+:::
+
+## Problem 6
+
+Cox proportional hazards regression assumes that the baseline hazard is constant.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+Cox regression only assumes the baseline hazard is non-negative.
+
+:::
+
+## Problem 7
+
+Suppose I have a single binary explanatory variable in a Cox proportional hazards model.
+If the lines in the corresponding complementary log-log plot cross,
+the proportional hazards assumption is violated.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+Parallel lines in this plot would be evidence for the proportional hazards assumption.
+
+:::
+
+
+
+## Problem 8
+
+In a Schoenfeld residual plot,
+a linear relationship between $t$ (the variable on the horizontal axis)
+and $\beta(t)$ (the variable on the vertical axis)
+is evidence for the proportional hazards assumption.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+A flat line, not any line, is evidence for the PH assumption.
+
+:::
+
+## Problem 9
+
+Small p-values for all the Schoenfeld residuals hypothesis tests
+would be evidence against the proportional hazards assumption.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+The null hypothesis is that the PH assumption is met.
+
+:::
+
+## Problem 10
+
+If we exponentiate an estimated coefficient in a Cox proportional hazards model,
+we can interpret the result as a hazard rate.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+Since there's no $\beta_0$,
+every coefficient in a Cox PH model represents a log hazard ratio,
+not a log hazard rate.
+
+:::
+
+## Problem 11
+
+If $h_1(t)$ is the hazard rate at time $t$ for Group 1
+and $h_2(t)$ is the hazard rate at time $t$ for Group 2,
+then $h_1(t) = h_2(t)^c$ represents proportional hazards,
+where $c > 0$.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+Proportional hazards is $h_1(t) = ch_2(t)$.
+
+:::
+
+## Problem 12
+
+If $T$ is number of attempts it takes me to turn on my lawnmower,
+then $P(T = t|T \ge t)$ is the discrete time hazard at attempt $t$.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+This is the definition of discrete time hazard.
+
+:::
+
+## Problem 13
+
+Median survival is the time at which we would expect 50% of people
+to have had the event.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+This is the definition.
+
+:::
+
+## Problem 14
+
+If the height of a Kaplan-Meier curve is 0.75 at six months,
+this means that we estimate that 75% of people will survive past six months.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+:::
+
+
+
+## Problem 15
+
+Suppose I know that my doorframe is seven feet high
+and my guest from the Netherlands has to duck to walk under it.
+So, I know he's over seven feet tall,
+but I'm not sure exactly how tall.
+This is an example of left censoring.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+This is an example of right censoring.
+
+:::
+
+## Problem 16
+
+A natural cubic spline can have sharp corners.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+Splines are smooth.
+
+:::
+
+## Problem 17
+
+The pieces of a natural cubic spline are of the form $y = a\exp(3b)$.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+The pieces of a natural cubic spline are of the form $y = a + bx + cx^2 + dx^3$.
+
+:::
+
+## Problem 18
+
+The ``natural'' in ``natural cubic spline'' means that we use the natural log.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+It means that the function is linear beyond the range of the data.
+
+:::
+
+## Problem 19
+
+A very high variance inflation factor could be an indication of collinearity
+among the explanatory variables.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+Collinearity causes high VIFs.
+
+:::
+
+## Problem 20
+
+The link function is a key component of a generalized linear model (GLM).
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+True.
+
+:::
+
+## Problem 21
+
+With generalized linear models (GLMs),
+we usually do not assume a distribution for the outcome.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+False.
+
+Assuming a distribution is one of the key components of GLMs.
+
+:::
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
