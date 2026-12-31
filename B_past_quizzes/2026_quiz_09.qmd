@@ -1,0 +1,187 @@
+---
+title: "Fall 2026 Quiz 9"
+date: "2026-11-06"
+execute:
+  echo: false
+---
+
+This quiz is based on the recent paper
+"[The interaction between income and mental health conditions for subsequent physical health conditions: A nationwide Danish cohort study from 2000 to 2021](https://doi.org/10.1016/S2468-2667(26)00054-X)",
+published in *The Lancet Public Health*.
+I have simplified their analysis for the purpose of this quiz.
+
+These are the variables:
+
+- `MHC` stands for "mental health condition".
+If it equals 1,
+that means a mental health condition was present at the start of follow-up;
+if it equals 0,
+that means a mental health condition was not present at the start of follow-up.
+- `IC_1`, `IC_2`, `IC_4`, and `IC_5`
+stand for "income quintile 1", "income quintile 2", and so forth.
+`IC_1 = 1` for people in the lowest fifth of the income distribution
+and `IC_1 = 0` for people in the top 80% of the income distribution;
+`IC_2 = 1` for people in the second-lowest fifth of the income distribution
+and `IC_2 = 0` for people in the bottom 20% or top 60% of the income distribution;
+`IC_4 = 1` for people in the second-highest fifth of the income distribution
+and `IC_4 = 0` for people in the bottom 60% or top 20% of the income distribution;
+and `IC_5 = 1` for people in the highest fifth of the income distribution
+and `IC_5 = 0` for people in the bottom 80% of the income distribution.
+- `male = 1` for males and `male = 0` for non-males.
+- `birth_year_1980` is year of birth minus 1980.
+- `person_years` is person-years of follow-up
+for a given combination of `MHC`, `IC_1`, `IC_2`, `IC_4`, `IC_5`,
+`male`, and `birth_year_1980`.
+Follow-up ended once someone had a mental health condition (if they didn't already have one
+at the start of follow-up) or physical health condition.
+- `PHC` is the number of physical health conditions
+for a given combination of `MHC`, `IC_1`, `IC_2`, `IC_4`, `IC_5`,
+`male`, and `birth_year_1980`.
+
+The authors used the following model in Poisson regression:
+$$
+\begin{align*}
+&\log E\left(\texttt{PHC}\middle|\texttt{MHC},\texttt{IC\_1},\texttt{IC\_2},\texttt{IC\_4},\texttt{IC\_5},\texttt{male},\texttt{birth\_year\_1980},\texttt{person\_years}\right) \\
+&= \beta_0 + \beta_1 \texttt{MHC} + \beta_2 \texttt{IC\_1} + \beta_3 \texttt{IC\_2} + \beta_4 \texttt{IC\_4} + \beta_5\texttt{IC\_5} + \beta_6 \texttt{male} + \beta_7 \texttt{birth\_year\_1980} \\
+&\qquad + \beta_8 \texttt{MHC} \times \texttt{IC\_1} + \beta_9 \texttt{MHC} \times \texttt{IC\_2} + \beta_{10} \texttt{MHC} \times \texttt{IC\_4} + \beta_{11} \texttt{MHC} \times \texttt{IC\_5} \\
+&\qquad + \log \texttt{person\_years}
+\end{align*}
+$$
+
+## Problem 1
+
+(7 points)
+Interpret $\exp(\beta_0)$ in real-world terms.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+The expected number of physical health conditions per person-year
+among non-males born in 1980 with no mental health condition at the beginning of follow-up
+and in the middle income quintile.
+
+Suggested rubric:
+
+- 1 point for expected, mean, or average
+- 1 point for number of physical health conditions
+- 1 point for per person-year
+- 1 point for non-males
+- 1 point for born in 1980
+- 1 point for no mental health condition
+- 1 point for middle income quintile
+
+
+:::
+
+
+## Problem 2
+
+(5 points)
+Interpret $\exp(\beta_1)$ in real-world terms.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+The rate ratio comparing people with a mental health condition to those without,
+assuming all these people are in the middle income quintile,
+and have the same sex and birth year.
+
+Suggested rubric:
+
+- 1 point for demonstrating understanding that we're comparing rates
+- 1 point for demonstrating understanding that it's a ratio
+- 1 point for comparison of with to without a mental health condition
+- 1 point for specifying that everyone is in the middle income quintile
+- 1 point for all else constant
+
+:::
+
+## Problem 3
+
+(5 points)
+Interpret $\exp(\beta_5+\beta_{11})$ in real-world terms.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+The rate ratio comparing people in income quintile 5 to income quintile 3,
+assuming all these people have a mental health condition,
+and have the same sex and birth year.
+
+Suggested rubric:
+
+- 1 point for demonstrating understanding that we're comparing rates
+- 1 point for demonstrating understanding that it's a ratio
+- 1 point for comparison of income quintile 5 to income quintile 3
+- 1 point for specifying that everyone has a mental health condition
+- 1 point for all else constant
+
+:::
+
+## Problem 4
+
+(4 points)
+Interpret $\exp(\beta_6)$ in real-world terms.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+The rate ratio comparing males to non-males,
+holding all else constant.
+
+Suggested rubric:
+
+- 1 point for demonstrating understanding that we're comparing rates
+- 1 point for demonstrating understanding that it's a ratio
+- 1 point for comparison of males to non-males
+- 1 point for all else constant
+
+:::
+
+## Problem 5
+
+(5 points)
+In another analysis,
+the authors use natural cubic splines.
+What is a natural cubic spline?
+Make sure you clearly explain what each of the three component words means.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+Suggested rubric:
+
+- 1 point for specifying that it's a piecewise function
+- 2 points for specifying that it's smooth; 1 point for just saying it's connected
+but not mentioning smoothness
+- 1 point for specifying that the pieces are cubic polynomials
+or polynomials of degree 3
+- 1 point for specifying that the function is linear outside the observed data
+
+:::
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
