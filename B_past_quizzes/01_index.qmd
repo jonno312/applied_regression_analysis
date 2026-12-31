@@ -11,14 +11,14 @@ for a total of fourteen quizzes per semester.
 The quizzes are paired, such that I use the highest score from quizzes 1 and 2,
 the highest score from quizzes 3 and 4, 
 the highest score from quizzes 5 and 6, and so forth.
-This allows students to miss a quiz without me having to schedule a make-up.
-It also allows students a second opportunity to demonstrate mastery of the
-material if they made mistakes the first time.
-The material on the quizzes is cumulative throughout the semester,
-so the last two quizzes are effectively comprehensive final exams,
-except they're worth the same as all the other quizzes,
-and if students don't like their score on the first one,
-they can take the second one.
+The lowest score in each pair is dropped.
+The material on the quizzes is cumulative throughout the semester.
+I often re-use questions from previous quizzes within the same semester
+if a lot of students got them wrong.
+For example, in 2026, performance on Quiz 7 was poor,
+so I re-used it in its entirety for Quiz 8.
+That's why there's no Quiz 8 for 2026 in this textbook;
+it was identical to Quiz 7.
 
 In general, the quizzes say this on the first page:
 
@@ -31,13 +31,43 @@ if you need more room.
 - Please ensure that your writing is legible.
 We cannot award credit for responses that we can't read.
 
-I often re-use questions from previous quizzes within the same semester
-if a lot of students got them wrong.
-For example, in 2026, performance on Quiz 7 was poor,
-so I re-used it in its entirety for Quiz 8.
-That's why there's no Quiz 8 for 2026 in this textbook;
-it was identical to Quiz 7.
-The reason I do this is so that students learn from their mistakes,
-rather than just looking at their grade.
+There are several reasons that I do quizzes this way:
+
+- Using the highest score in each pair allows students to miss a quiz
+without me having to schedule a make-up.
+- Having lots of quizzes means each one is worth a smaller percentage of
+the student's grade, lowering the stakes and (hopefully) the student's
+anxiety levels.
+- If a student has a bad day on the day when a quiz is scheduled,
+it won't necessarily tank their grade.
+- If a student hasn't mastered a skill or concept by the time it gets tested
+on a quiz, they may have another opportunity to demonstrate their mastery.
+I say "may" because I don't guarantee that certain skills or concepts
+will get tested more than once.
+- I want to structure the class such that it forces students to use
+the "Six Strategies for Effective Learning" described at
+[LearningScientists.org](https://www.learningscientists.org/downloadable-materials):
+  - Spaced practice: Since the quizzes are cumulative and held every week,
+  students must study all the material throughout the entire semester.
+  They can't cram for a single exam.
+  - Retrieval practice: By forbidding the use of notes or devices,
+  students must retrieve information from their own brains.
+  - Elaboration: I try to ask questions on the quizzes that require
+  the students to apply the material of the course to new situations
+  and in new ways,
+  rather than just having them regurgitate facts.
+  - Interleaving: Since the quizzes are cumulative,
+  students must study all the material throughout the semester.
+  It's not advantageous for them to study one topic in a single block
+  before each quiz.
+  - Concrete examples: I try to use real-world examples for the quizzes.
+  - Dual coding: I often use figures and plots in addition to text and symbols.
+
+
+
+
+
+
+
 
 
