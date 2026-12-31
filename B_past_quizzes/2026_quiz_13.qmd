@@ -1,0 +1,409 @@
+---
+title: "Fall 2026 Quiz 13"
+date: "2026-12-11"
+execute:
+  echo: false
+---
+
+This quiz is based on the article
+"[Maternal Prenatal Diet and Colic and Eczema Among Infants](https://www.doi.org/10.1001/jamanetworkopen.2026.38472)",
+which appeared in JAMA Network Open in October of this year.
+The participants were
+"1324 infants enrolled prenatally in a longitudinal cohort study".
+Table 2 from the article
+and its associated fine print are above.
+The authors used the baseline category logit model.
+
+As a reminder, this is the generic regression equation
+for the baseline category logit model:
+For each $m\in\{1,2,\dotsc,M-2,M-1\}$,
+$$
+\log \left(\frac{P\left(Y_i = m\middle|X_{i1},\dotsc,X_{ip}\right)}{P\left(Y_i = M\middle|X_{i1},\dotsc,X_{ip}\right)}\right) = \beta_{0m} + \beta_{1m} X_{i1} + \cdots + \beta_{pm} X_{ip} \text{.}
+$$
+
+The following information is not strictly necessary for you to correctly answer
+the questions on this quiz,
+but I'm providing it in case you're curious.
+Quotes are taken from the article.
+
+- Colic is "characterized by excessive, unsoothable crying in early infancy."
+- Eczema causes dry skin, itchiness, and a rash.
+- "The MDS ranges from 0 to 9, and a higher score indicates a more healthful diet."
+- "A higher DII score indicates a more proinflammatory (less healthful) diet."
+- Parity is the number of times someone has given birth
+where the pregnancy reached viable gestational age.
+"Nulliparous" describes someone who has never
+given birth before.
+- Atopy is a group of allergic conditions;
+it includes eczema.
+
+
+::: {.callout-note}
+
+I'm not sure I have permission to reproduce Table 2 here,
+but the article is open access,
+so you should be able to get it yourself.
+[This is a direct link to Table 2](https://cdn.jamanetwork.com/ama/content_public/journal/jamanetworkopen/939919/zoi261034t2_1791317994.85335.png?Expires=1801656962&Signature=G7St61TO8igrnQsQuix0ah8k8iM~7DfOAJx~65pPQHcNErioewVvdtIUX8higVpeFdlW58OX37Nwabk~DIb2EkVs1tJ26HkDFIFCZZU-LUxdUunKD6wdbhcTpy0-4tP5sIOVeJAQwKBEcP2~Dw7~CmFVvYtMyuCO2~zUaGQEV4pVsdteDCiu44rX154N3XpXAfcwrnzsa4N3Z26BkfwWTM6~aWCm93oPMMHv5y5ogsC46pc0DwomjOwf-mWz1LBOLigrQxzfjLZJqW0~Ey67wx6yFU4rWdbiXRlU0BFEVakIHQ0B~fK9iQuUQIfRmTxaSsAwtQsKWkuj-aQk~gTscQ__&Key-Pair-Id=APKAIE5G5CRDK6RD3PGA),
+but it appears to have an expiration date,
+so I can't guarantee it will always work.
+
+:::
+
+::: {.callout-note}
+
+I provided the generic regression equation and definitions of colic, eczema, etc.
+on the last page of the quiz so they wouldn't distract students
+who didn't want to use them.
+
+:::
+
+
+
+## Problem 1
+
+(1 point)
+Why is "odds ratio" a misnomer
+(a wrong or inappropriate term)?
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+The values in the table aren't odds ratios, they're relative risk ratios,
+i.e., risk ratio ratios.
+
+That's enough to get full credit for this question,
+but it may be unsatisfying to some of you.
+You might be thinking,
+"Every odds is a relative risk,"
+which is true.
+Every odds is a relative risk,
+but not every relative risk is an odds.
+What distinguishes the two is that in an odds,
+the numerator and denominator must sum to 1.
+So, it would be most accurate to say that the table has relative risk
+ratios where the numerator and denominator of each relative risk
+don't sum to 1.
+
+If you just said that odds ratio is only appropriate for a binary outcome,
+that's not enough.
+Recall that for the cumulative logit model,
+you can have a categorical outcome and still estimate odds ratios.
+
+
+:::
+
+
+## Problem 2
+
+(1 point)
+The table makes it seem like MDS early pregnancy,
+MDS midpregnancy, MDS mean, DII early pregnancy, DII midpregnancy, and DII mean
+were all included together as explanatory variables in the same model.
+Why can't this be the case?
+*Hint:* MDS and DII were each measured exactly twice during pregnancy.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+For each of MDS and DII,
+the mean is a linear combination of the early and midpregnancy values.
+You can't include explanatory variables in the same model if one
+is a linear combination of the others.
+
+If you just said something about the variables being correlated or dependent,
+that's not enough.
+It's possible to include correlated variables in a model;
+for example, the interaction term is usually highly correlated with
+its component variables.
+
+:::
+
+## Problem 3
+
+For each statement below,
+please provide the missing numerical value;
+you can write it to the left of the statement.
+Each is worth one point.
+
+### Part (a)
+
+The ratio of the risk of "Yes colic, yes eczema"
+to the risk of "No colic or eczema"
+among infants with a midpregnancy MDS
+of $x+1$ is ??? times the same ratio
+among infants with a midpregnancy MDS
+of $x$,
+holding maternal age at enrollment,
+maternal race and ethnicity,
+education, parity, and smoking constant.
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+0.88
+
+:::
+
+### Part (b)
+
+The ratio of the risk of "Yes colic, yes eczema"
+to the risk of "No colic or eczema"
+among infants with a midpregnancy MDS
+of $x+1$ is ??? times the same ratio
+among infants with a midpregnancy MDS
+of $x$,
+holding maternal age at enrollment constant.
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+0.85
+
+:::
+
+### Part (c)
+
+The ratio of the risk of "Yes colic, yes eczema"
+to the risk of "No colic or eczema"
+among infants with a midpregnancy DII score
+of $x+1$ is ??? times the same ratio
+among infants with a midpregnancy DII score
+of $x$,
+holding maternal age at enrollment constant.
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+1.38
+
+:::
+
+### Part (d)
+
+The ratio of the risk of "No colic, yes eczema"
+to the risk of "No colic or eczema"
+among infants with a mean MDS
+of $x+1$ is ??? times the same ratio
+among infants with a mean MDS
+of $x$,
+holding maternal age at enrollment constant.
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+1.03
+
+:::
+
+### Part (e)
+The ratio of the risk of "Yes colic, no eczema"
+to the risk of "No colic or eczema"
+among infants with a mean MDS
+of $x+1$ is ??? times the same ratio
+among infants with a mean MDS
+of $x$,
+holding maternal age at enrollment,
+maternal race and ethnicity,
+education, parity, 
+and smoking constant.
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+0.99
+
+:::
+
+### Part (f)
+
+The ratio of the risk of "Yes colic, no eczema"
+to the risk of "No colic or eczema"
+among infants with a mean DII score
+of $x+1$ is ??? times the same ratio
+among infants with a mean DII score
+of $x$,
+holding maternal age at enrollment constant.
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+0.90
+
+:::
+
+### Part (g)
+
+The ratio of the risk of "No colic, yes eczema"
+to the risk of "No colic or eczema"
+among infants with an early pregnancy MDS
+of $x+1$ is ??? times the same ratio
+among infants with an early pregnancy MDS
+of $x$,
+holding maternal age at enrollment,
+maternal race and ethnicity,
+education, parity, smoking,
+and maternal atopy history constant.
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+1.05
+
+:::
+
+### Part (h)
+The ratio of the risk of "No colic, yes eczema"
+to the risk of "No colic or eczema"
+among infants with a mean DII score
+of $x+1$ is ??? times the same ratio
+among infants with a mean DII score
+of $x$,
+holding maternal age at enrollment,
+maternal race and ethnicity,
+education, parity, smoking,
+and maternal atopy history constant.
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+0.92
+
+:::
+
+### Part (i)
+
+The ratio of the risk of "Yes colic, yes eczema"
+to the risk of "No colic or eczema"
+among infants with an early pregnancy DII score
+of $x+1$ is ??? times the same ratio
+among infants with an early pregnancy DII score
+of $x$,
+holding maternal age at enrollment,
+maternal race and ethnicity,
+education, parity, smoking,
+and maternal atopy history constant.
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+1.22
+
+:::
+
+### Part (j)
+
+The ratio of the risk of "Yes colic, no eczema"
+to the risk of "No colic or eczema"
+among infants with a midpregnancy MDS
+of $x+1$ is ??? times the same ratio
+among infants with a midpregnancy MDS
+of $x$,
+holding maternal age at enrollment constant.
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+1.01
+
+:::
+
+
+### Part (k)
+
+The ratio of the risk of "Yes colic, no eczema"
+to the risk of "No colic or eczema"
+among infants with an early pregnancy MDS
+of $x+1$ is ??? times the same ratio
+among infants with an early pregnancy MDS
+of $x$,
+holding maternal age at enrollment,
+maternal race and ethnicity,
+education, parity, smoking,
+and maternal atopy history constant.
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+1.00
+
+:::
+
+### Part (l)
+
+The ratio of the risk of "Yes colic, yes eczema"
+to the risk of "No colic or eczema"
+among infants with a midpregnancy MDS
+of $x+1$ is ??? times the same ratio
+among infants with a midpregnancy MDS
+of $x$,
+holding maternal age at enrollment,
+maternal race and ethnicity,
+education, parity, smoking,
+and maternal atopy history constant.
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+0.89
+
+:::
+
+### Part (m)
+
+The ratio of the risk of "No colic, yes eczema"
+to the risk of "No colic or eczema"
+among infants with a midpregnancy DII score
+of $x+1$ is ??? times the same ratio
+among infants with a midpregnancy DII score
+of $x$,
+holding maternal age at enrollment,
+maternal race and ethnicity,
+education, parity, 
+and smoking constant.
+
+
+::: {.callout-tip title="Solution" collapse="true"}
+
+0.98
+
+:::
+
+
+
+
+
+
+
+
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
