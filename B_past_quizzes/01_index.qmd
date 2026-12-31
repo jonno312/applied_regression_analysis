@@ -17,7 +17,8 @@ material if they made mistakes the first time.
 The material on the quizzes is cumulative throughout the semester,
 so the last two quizzes are effectively comprehensive final exams,
 except they're worth the same as all the other quizzes,
-and if you don't like your score on the first one, you can take the second one.
+and if students don't like their score on the first one,
+they can take the second one.
 
 In general, the quizzes say this on the first page:
 
@@ -32,5 +33,11 @@ We cannot award credit for responses that we can't read.
 
 I often re-use questions from previous quizzes within the same semester
 if a lot of students got them wrong.
+For example, in 2026, performance on Quiz 7 was poor,
+so I re-used it in its entirety for Quiz 8.
+That's why there's no Quiz 8 for 2026 in this textbook;
+it was identical to Quiz 7.
+The reason I do this is so that students learn from their mistakes,
+rather than just looking at their grade.
 
 
